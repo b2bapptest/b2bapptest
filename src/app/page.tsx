@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 
 type UiLang = "es" | "en";
 type RoleId = "bdr" | "csm";
+type LevelId = "bpo_to_b2b" | "role_specific";
 type ModeId = "interview" | "mock_call";
 
 type Message = {
@@ -29,7 +30,7 @@ type RoleTrack = {
   code: string;
   name: { es: string; en: string };
   summary: { es: string; en: string };
-  modes: Record<ModeId, SessionConfig>;
+  levels: Record<LevelId, Record<ModeId, SessionConfig>>;
 };
 
 const ROLE_TRACKS: RoleTrack[] = [
@@ -44,52 +45,102 @@ const ROLE_TRACKS: RoleTrack[] = [
       es: "Prospección outbound, calificación de leads y manejo de objeciones comerciales en mercado US.",
       en: "Outbound prospecting, lead qualification, and commercial objection handling for the US market.",
     },
-    modes: {
-      interview: {
-        title: {
-          es: "Entrevista BDR (Hiring Manager US)",
-          en: "BDR Interview (US Hiring Manager)",
+    levels: {
+      bpo_to_b2b: {
+        interview: {
+          title: {
+            es: "BPO -> B2B · Entrevista BDR",
+            en: "BPO -> B2B · BDR Interview",
+          },
+          description: {
+            es: "Cómo traducir experiencia en BPO, métricas y manejo de objeciones hacia prospección B2B en EE. UU.",
+            en: "Translating BPO background, metrics, and objection handling into US B2B outbound prospecting.",
+          },
+          counterpartRole: "Sales Manager · US B2B Team",
+          openingLineEn:
+            "I see you have a strong BPO background. How does your experience handling high-volume calls or objections translate into outbound B2B prospecting for US companies?",
+          followUpsEn: [
+            "A common trap coming from BPO is sounding too scripted on cold calls. How do you keep your tone conversational and peer-to-peer with a US decision-maker?",
+            "In B2B outbound, you're often starting from zero instead of inbound queues. How do you stay disciplined with daily outreach and follow-ups?",
+            "Makes sense. That gives me a clear picture of how you plan to make the jump—we can wrap here.",
+          ],
+          keywords: ["outbound", "b2b", "metrics", "follow-up", "discovery", "value", "conversational", "pipeline"],
+          actionKeywords: ["book", "discovery", "follow up", "next step", "calendar", "test", "research"],
+          empathyKeywords: ["fair", "makes sense", "totally", "understand", "respect"],
+          sampleStrongReplyEn:
+            "My BPO background built strong call stamina, fast objection handling, and metric discipline—now I pair that with business-pain discovery and clear next steps to book B2B meetings.",
         },
-        description: {
-          es: "Evaluación de métricas, resiliencia al rechazo, estructura de pitch y experiencia en prospección B2B.",
-          en: "Assessment of quota metrics, rejection resilience, pitch structure, and B2B prospecting experience.",
+        mock_call: {
+          title: {
+            es: "BPO -> B2B · Mock Call BDR",
+            en: "BPO -> B2B · BDR Mock Call",
+          },
+          description: {
+            es: "Llamada en frío B2B evitando tono de call center tradicional y enfocándote en relevancia de negocio.",
+            en: "B2B cold call avoiding a traditional call-center tone and focusing on business relevance.",
+          },
+          counterpartRole: "Operations Director · US Mid-Market",
+          openingLineEn:
+            "Hello? Look, if you're reading off a script or trying to sell me a consumer plan, I'm going to let you go right now.",
+          followUpsEn: [
+            "Okay, you don't sound like a typical script. Still, my team already handles its own scheduling—why would we talk to you?",
+            "We do lose time coordinating across shifts. What would a quick 15-minute intro actually cover?",
+            "Fair enough. Let's put a brief 15-minute slot on Thursday morning and see if there's a fit.",
+          ],
+          keywords: ["b2b", "team", "time", "workflow", "15-minute", "calendar", "value", "relevant"],
+          actionKeywords: ["15-minute", "calendar", "thursday", "book", "intro", "schedule", "send invite"],
+          empathyKeywords: ["fair enough", "totally get it", "makes sense", "no script", "respect"],
+          sampleStrongReplyEn:
+            "No script here—I'm calling on the B2B side for teams managing multi-shift coordination. If cutting scheduling friction matters to you, can we test a quick 15-minute call on Thursday?",
         },
-        counterpartRole: "VP of Sales · US Tech Company",
-        openingLineEn:
-          "Thanks for joining today. Walk me through how you structure a cold outreach sequence and handle an immediate brush-off from a VP-level prospect.",
-        followUpsEn: [
-          "Fair enough. Let's say that VP replies 'We already have a vendor for this.' How do you pivot without sounding pushy?",
-          "Got it. Looking at your past numbers, how did you manage your daily activity volume to consistently hit quota?",
-          "That makes sense. Appreciate the clarity—that wraps up my questions for this scenario.",
-        ],
-        keywords: ["quota", "value", "pain", "discovery", "meeting", "metrics", "follow", "sequence", "outreach"],
-        actionKeywords: ["book", "calendar", "discovery", "next step", "follow up", "call", "test", "pilot"],
-        empathyKeywords: ["fair", "makes sense", "totally", "understand", "respect", "busy"],
-        sampleStrongReplyEn:
-          "I start by tying outreach to a specific trigger or operational bottleneck, keep the opener concise, and ask a low-friction question to book a brief discovery call.",
       },
-      mock_call: {
-        title: {
-          es: "Mock Call BDR (Cold Call / Discovery US)",
-          en: "BDR Mock Call (US Cold Call / Discovery)",
+      role_specific: {
+        interview: {
+          title: {
+            es: "Role-Specific · Entrevista BDR Avanzada",
+            en: "Role-Specific · Advanced BDR Interview",
+          },
+          description: {
+            es: "Secuencias multicanal, calificación BANT/MEDDIC, desbloqueo de VPs y ejecución de cuota.",
+            en: "Multi-channel sequences, qualification frameworks, unlocking VPs, and quota execution.",
+          },
+          counterpartRole: "VP of Sales · US Tech Company",
+          openingLineEn:
+            "Since you already know the BDR seat, walk me through how you structure a cold outreach sequence and handle an immediate brush-off from a VP-level prospect.",
+          followUpsEn: [
+            "Suppose that VP replies 'We already have a vendor for this.' How do you pivot into a sharp contrast question without sounding pushy?",
+            "Looking at your past quota attainment, what broke down most often in your funnel and how did you fix it?",
+            "Solid breakdown. Appreciate how specific your answers are—that wraps up this round.",
+          ],
+          keywords: ["sequence", "quota", "pain", "discovery", "vendor", "pipeline", "conversion", "outreach"],
+          actionKeywords: ["book", "calendar", "discovery", "next step", "follow up", "pilot", "intro"],
+          empathyKeywords: ["fair", "makes sense", "totally", "understand", "respect"],
+          sampleStrongReplyEn:
+            "I run short multi-touch sequences tied to trigger events, acknowledge their current setup, ask where it falls short on speed or visibility, and push for a focused discovery call.",
         },
-        description: {
-          es: "Llamada en frío con un prospecto ocupado en EE. UU.; debes ganar 30 segundos y agendar reunión.",
-          en: "Cold call with a busy US prospect; earn 30 seconds of attention and book a discovery meeting.",
+        mock_call: {
+          title: {
+            es: "Role-Specific · Mock Call BDR (Cold / Discovery)",
+            en: "Role-Specific · BDR Mock Call (Cold / Discovery)",
+          },
+          description: {
+            es: "Llamada en frío con prospecto US ocupado: gana 30 segundos, detecta dolor y agenda reunión.",
+            en: "Cold call with a busy US prospect: earn 30 seconds, uncover pain, and book a meeting.",
+          },
+          counterpartRole: "Director of Operations · US Prospect",
+          openingLineEn:
+            "Hi, you caught me right between meetings. Who is this and what is this regarding?",
+          followUpsEn: [
+            "Okay, I'll give you 20 seconds. We're pretty locked into our current workflow—why should I care right now?",
+            "Hmm, reducing manual bottlenecks is actually on our Q3 radar. What does a quick look at this involve?",
+            "Alright, I'm open to a brief 15-minute intro next Tuesday morning. Send over an invite.",
+          ],
+          keywords: ["seconds", "bottlenecks", "workflow", "team", "calendar", "tuesday", "15-minute", "value"],
+          actionKeywords: ["15-minute", "calendar", "invite", "tuesday", "book", "quick look", "intro"],
+          empathyKeywords: ["totally get it", "right between", "keep it brief", "fair enough"],
+          sampleStrongReplyEn:
+            "Totally get you're between meetings—I'll keep it to 20 seconds. We help operations teams cut manual handoff delays, and if that's on your radar, let's lock a 15-minute slot on Tuesday.",
         },
-        counterpartRole: "Director of Operations · US Prospect",
-        openingLineEn:
-          "Hi, you caught me right between meetings. Who is this and what is this regarding?",
-        followUpsEn: [
-          "Okay, I'll give you 20 seconds. We're pretty locked into our current workflow—why should I care right now?",
-          "Hmm, reducing manual bottlenecks is actually on our Q3 radar. What does a quick look at this involve?",
-          "Alright, I'm open to a brief 15-minute intro next Tuesday morning. Send over an invite.",
-        ],
-        keywords: ["seconds", "help", "reduce", "save", "team", "calendar", "tuesday", "brief", "workflow"],
-        actionKeywords: ["15 minutes", "calendar", "invite", "tuesday", "book", "quick look", "intro", "schedule"],
-        empathyKeywords: ["totally get it", "right between", "keep it brief", "30 seconds", "fair enough"],
-        sampleStrongReplyEn:
-          "Totally get you're between meetings—I'll keep it to 20 seconds. We help operations teams cut manual handoff delays, and if that's relevant, we can test a quick 15-minute chat on Tuesday.",
       },
     },
   },
@@ -104,52 +155,102 @@ const ROLE_TRACKS: RoleTrack[] = [
       es: "Retención de cuentas, QBRs, adopción de producto y prevención de churn con clientes US.",
       en: "Account retention, QBRs, product adoption, and churn prevention with US clients.",
     },
-    modes: {
-      interview: {
-        title: {
-          es: "Entrevista CSM (Head of CS US)",
-          en: "CSM Interview (US Head of CS)",
+    levels: {
+      bpo_to_b2b: {
+        interview: {
+          title: {
+            es: "BPO -> B2B · Entrevista CSM",
+            en: "BPO -> B2B · CSM Interview",
+          },
+          description: {
+            es: "Cómo pasar de resolución reactiva o retención en BPO a gestión proactiva de cuentas B2B.",
+            en: "Transitioning from reactive support or BPO retention into proactive B2B account management.",
+          },
+          counterpartRole: "Director of Customer Success · US B2B",
+          openingLineEn:
+            "Coming from BPO, you're used to solving issues fast. How do you shift from reactive ticket or call resolution to proactive B2B account growth and retention?",
+          followUpsEn: [
+            "In B2B, a happy user doesn't always equal a renewed contract if the economic buyer doesn't see ROI. How do you engage leadership early?",
+            "How do you handle a client who treats Customer Success like free tech support instead of a strategic partner?",
+            "Great perspective on making that transition—we can wrap up here.",
+          ],
+          keywords: ["proactive", "roi", "adoption", "stakeholder", "renewal", "value", "onboarding", "churn"],
+          actionKeywords: ["action plan", "check-in", "align", "review", "roadmap", "next step"],
+          empathyKeywords: ["understand", "makes sense", "fair", "appreciate", "listen"],
+          sampleStrongReplyEn:
+            "I use my BPO problem-solving speed to clear blockers fast, then pair it with proactive adoption milestones and ROI check-ins tied to the client's renewal goals.",
         },
-        description: {
-          es: "Preguntas situacionales sobre cuentas en riesgo, expansión (upsell) y gestión de stakeholders.",
-          en: "Situational questions covering at-risk accounts, account expansion, and stakeholder management.",
+        mock_call: {
+          title: {
+            es: "BPO -> B2B · Mock Call CSM",
+            en: "BPO -> B2B · CSM Mock Call",
+          },
+          description: {
+            es: "Llamada con cliente B2B en EE. UU. que ve el servicio como soporte básico y duda de su valor.",
+            en: "Call with a US B2B client viewing the relationship as basic support and questioning value.",
+          },
+          counterpartRole: "Account Lead · US Mid-Market Client",
+          openingLineEn:
+            "Honestly, whenever we reach out it just feels like basic support. I'm not sure why we're paying for an ongoing account relationship.",
+          followUpsEn: [
+            "Our team logs in occasionally, sure, but nobody has shown us how to tie this to our quarterly targets.",
+            "If we map out two clear goals for next month and track them together, I'd be willing to give that a shot.",
+            "Sounds practical. Send the summary and let's review progress next week.",
+          ],
+          keywords: ["value", "goals", "targets", "plan", "adoption", "review", "support", "next week"],
+          actionKeywords: ["summary", "next week", "plan", "session", "review", "calendar", "align"],
+          empathyKeywords: ["hear you", "fair point", "makes sense", "appreciate your honesty"],
+          sampleStrongReplyEn:
+            "That's a fair point—you should get strategic value, not just ticket help. Let's set two clear targets for next month, send a quick summary, and review progress next week.",
         },
-        counterpartRole: "Head of Customer Success · US SaaS",
-        openingLineEn:
-          "Tell me about a time an enterprise client threatened to churn due to low adoption. How did you turn that account around?",
-        followUpsEn: [
-          "Interesting approach. Once you stabilized their usage, how did you introduce an expansion conversation without breaking trust?",
-          "And if the executive sponsor goes dark 60 days before renewal, what is your escalation playbook?",
-          "Solid framework. Thanks for walking me through that—we can wrap up this simulation here.",
-        ],
-        keywords: ["adoption", "stakeholder", "roi", "onboarding", "usage", "renewal", "value", "churn", "plan"],
-        actionKeywords: ["action plan", "health check", "qbr", "enablement", "roadmap", "align", "check-in"],
-        empathyKeywords: ["understand", "frustrating", "prioritize", "partner", "listen", "aligned"],
-        sampleStrongReplyEn:
-          "First I audit where adoption stalled with key stakeholders, build a 30-day enablement plan tied to their KPIs, and validate ROI before renewal.",
       },
-      mock_call: {
-        title: {
-          es: "Mock Call CSM (Account Escalation / Renewal US)",
-          en: "CSM Mock Call (US Escalation / Renewal)",
+      role_specific: {
+        interview: {
+          title: {
+            es: "Role-Specific · Entrevista CSM Avanzada",
+            en: "Role-Specific · Advanced CSM Interview",
+          },
+          description: {
+            es: "Cuentas en riesgo, multithreading con stakeholders, expansión y playbooks de renovación.",
+            en: "At-risk accounts, stakeholder multithreading, expansion, and renewal playbooks.",
+          },
+          counterpartRole: "Head of Customer Success · US SaaS",
+          openingLineEn:
+            "Tell me about a time an enterprise client threatened to churn due to low adoption. How did you turn that account around?",
+          followUpsEn: [
+            "Once you stabilized their usage, how did you introduce an expansion conversation without breaking trust?",
+            "And if the executive sponsor goes dark 60 days before renewal, what is your escalation playbook?",
+            "Solid framework. Thanks for walking me through that—we can wrap up this simulation here.",
+          ],
+          keywords: ["adoption", "stakeholder", "roi", "churn", "renewal", "expansion", "playbook", "usage"],
+          actionKeywords: ["action plan", "qbr", "health check", "enablement", "align", "check-in"],
+          empathyKeywords: ["understand", "makes sense", "fair", "prioritize", "aligned"],
+          sampleStrongReplyEn:
+            "I diagnose adoption gaps with end users and champions, build a 30-day success plan tied to clear KPIs, and tie expansion or renewal directly to proven ROI.",
         },
-        description: {
-          es: "Llamada con un cliente en EE. UU. que cuestiona el ROI antes de su renovación anual.",
-          en: "Call with a US client questioning product ROI ahead of their annual renewal.",
+        mock_call: {
+          title: {
+            es: "Role-Specific · Mock Call CSM (ROI / Renewal)",
+            en: "Role-Specific · CSM Mock Call (ROI / Renewal)",
+          },
+          description: {
+            es: "Llamada con cliente US cuestionando el ROI antes de renovar: estabiliza adopción y define plan.",
+            en: "Call with a US client questioning ROI before renewal: stabilize adoption and set a plan.",
+          },
+          counterpartRole: "Operations Lead · US Enterprise Client",
+          openingLineEn:
+            "To be transparent, our renewal is next month and my leadership team isn't convinced we're getting enough value to justify the contract.",
+          followUpsEn: [
+            "I hear you, but half of our regional managers still haven't adopted the reporting module. How do we fix that fast?",
+            "If we can get those managers trained this week and pull a clear ROI summary for my VP, that would help a lot.",
+            "Sounds like a plan. Put those training slots on my calendar and let's review the numbers on Friday.",
+          ],
+          keywords: ["roi", "adoption", "training", "team", "friday", "summary", "plan", "value"],
+          actionKeywords: ["calendar", "friday", "training", "summary", "session", "review", "plan"],
+          empathyKeywords: ["appreciate your honesty", "hear you", "makes complete sense", "fair"],
+          sampleStrongReplyEn:
+            "I appreciate your candor. Let's run a short manager enablement session this week, share a clear ROI summary for your VP, and review the numbers on Friday.",
         },
-        counterpartRole: "Operations Lead · US Enterprise Client",
-        openingLineEn:
-          "To be transparent, our renewal is next month and my leadership team isn't convinced we're getting enough value to justify the contract.",
-        followUpsEn: [
-          "I hear you, but half of our regional managers still haven't adopted the reporting module. How do we fix that fast?",
-          "If we can get those managers trained this week and pull a clear ROI summary for my VP, that would help a lot.",
-          "Sounds like a plan. Put those training slots on my calendar and let's review the numbers on Friday.",
-        ],
-        keywords: ["understand", "roi", "training", "team", "goals", "friday", "plan", "support", "value"],
-        actionKeywords: ["session", "summary", "friday", "calendar", "walkthrough", "action items", "share"],
-        empathyKeywords: ["appreciate your honesty", "makes complete sense", "hear you", "fair", "valid"],
-        sampleStrongReplyEn:
-          "I appreciate your candor. Let's run a short manager enablement session this week and put together a clear ROI summary for your VP ahead of Friday's check-in.",
       },
     },
   },
@@ -160,10 +261,15 @@ const UI_TEXT = {
     brand: "CABINA DE ENTRENAMIENTO EJECUTIVO",
     title: "Simulador de Voz BDR & CSM",
     subtitle:
-      "Selecciona el rol y el formato. Practica tus respuestas en inglés frente a la contraparte US y recibe feedback detallado.",
+      "Elige rol, nivel de experiencia y formato. La interfaz cambia entre ES y EN; la contraparte en EE. UU. siempre habla en inglés.",
     langLabel: "Idioma",
     step1: "01 · Selecciona el rol",
-    step2: "02 · Selecciona el formato de sesión",
+    step2: "02 · Selecciona tu nivel de práctica",
+    levelBpoToB2b: "BPO -> B2B Experience",
+    levelBpoToB2bSub: "Salto desde BPO/soporte hacia roles B2B en mercado US",
+    levelRoleSpecific: "Role-Specific (BDR / CSM)",
+    levelRoleSpecificSub: "Escenarios avanzados y específicos del rol comercial o CS",
+    step3: "03 · Selecciona el formato de sesión",
     modeInterview: "Interview",
     modeInterviewSub: "Entrevista con reclutador / líder US",
     modeMockCall: "Mock Call",
@@ -191,16 +297,22 @@ const UI_TEXT = {
     strengthsTitle: "Puntos fuertes detectados",
     improvementsTitle: "Qué mejorar en tu próxima ronda",
     modelReplyTitle: "Ejemplo de respuesta sólida (US English)",
-    noTurnsWarning: "Aún no enviaste respuestas en esta sesión. Haz al menos 1 o 2 turnos para obtener un diagnóstico completo.",
+    noTurnsWarning:
+      "Aún no enviaste respuestas en esta sesión. Haz al menos 1 o 2 turnos para obtener un diagnóstico completo.",
   },
   en: {
     brand: "EXECUTIVE VOICE TRAINING STUDIO",
     title: "BDR & CSM Voice Simulator",
     subtitle:
-      "Select your track and format. Practice your responses in English against a US counterpart and get detailed feedback.",
+      "Choose role, experience level, and format. Interface toggles ES/EN; your US counterpart always speaks English.",
     langLabel: "Language",
     step1: "01 · Select role track",
-    step2: "02 · Select session format",
+    step2: "02 · Select experience level",
+    levelBpoToB2b: "BPO -> B2B Experience",
+    levelBpoToB2bSub: "Transitioning from BPO/support into US B2B roles",
+    levelRoleSpecific: "Role-Specific (BDR / CSM)",
+    levelRoleSpecificSub: "Targeted scenarios for experienced BDRs or CSMs",
+    step3: "03 · Select session format",
     modeInterview: "Interview",
     modeInterviewSub: "Live interview with a US hiring manager",
     modeMockCall: "Mock Call",
@@ -228,13 +340,15 @@ const UI_TEXT = {
     strengthsTitle: "Detected strengths",
     improvementsTitle: "What to improve next round",
     modelReplyTitle: "Strong reference reply (US English)",
-    noTurnsWarning: "No replies sent in this session yet. Complete 1 or 2 turns to get a full diagnostic.",
+    noTurnsWarning:
+      "No replies sent in this session yet. Complete 1 or 2 turns to get a full diagnostic.",
   },
 } as const;
 
 export default function VoiceTrainerHome() {
   const [uiLang, setUiLang] = useState<UiLang>("es");
   const [selectedRole, setSelectedRole] = useState<RoleId>("bdr");
+  const [selectedLevel, setSelectedLevel] = useState<LevelId>("bpo_to_b2b");
   const [selectedMode, setSelectedMode] = useState<ModeId>("interview");
 
   const [isCallActive, setIsCallActive] = useState<boolean>(false);
@@ -249,7 +363,14 @@ export default function VoiceTrainerHome() {
   const t = UI_TEXT[uiLang];
   const currentRole =
     ROLE_TRACKS.find((role) => role.id === selectedRole) ?? ROLE_TRACKS[0];
-  const currentSession = currentRole.modes[selectedMode];
+  const currentSession = currentRole.levels[selectedLevel][selectedMode];
+
+  const resetSessionState = () => {
+    setShowSummary(false);
+    setMessages([]);
+    setSeconds(0);
+    setUserInput("");
+  };
 
   useEffect(() => {
     if (!isCallActive) return;
@@ -325,7 +446,6 @@ export default function VoiceTrainerHome() {
     }, 850);
   };
 
-  // Evaluación detallada basada en longitud, palabras clave del rol, next steps y tono
   const userResponses = messages.filter((m) => m.sender === "user");
   const combinedUserText = userResponses.map((m) => m.text.toLowerCase()).join(" ");
 
@@ -349,7 +469,6 @@ export default function VoiceTrainerHome() {
     combinedUserText.includes(kw)
   );
 
-  // Puntaje de 0 a 100
   let score = 0;
   if (userResponses.length > 0) {
     score += Math.min(25, userResponses.length * 10);
@@ -419,13 +538,13 @@ export default function VoiceTrainerHome() {
   if (matchedKeywords.length >= 2) {
     strengths.push(
       uiLang === "es"
-        ? `Incorporaste vocabulario clave del rol (${matchedKeywords.slice(0, 3).join(", ")}).`
+        ? `Incorporaste vocabulario clave del nivel (${matchedKeywords.slice(0, 3).join(", ")}).`
         : `Used key domain vocabulary (${matchedKeywords.slice(0, 3).join(", ")}).`
     );
   } else if (userResponses.length > 0) {
     improvements.push(
       uiLang === "es"
-        ? `Incluye más términos clave del escenario, por ejemplo: ${currentSession.keywords.slice(0, 3).join(", ")}.`
+        ? `Incluye más términos clave de este escenario, por ejemplo: ${currentSession.keywords.slice(0, 3).join(", ")}.`
         : `Include more scenario keywords, such as: ${currentSession.keywords.slice(0, 3).join(", ")}.`
     );
   }
@@ -455,6 +574,9 @@ export default function VoiceTrainerHome() {
         : "Tighten your replies: concise, punchy answers land better in US calls and interviews."
     );
   }
+
+  const levelBadge =
+    selectedLevel === "bpo_to_b2b" ? "BPO -> B2B" : "ROLE-SPECIFIC";
 
   return (
     <main className="min-h-screen bg-black text-zinc-100 px-6 py-10 md:px-12 selection:bg-white selection:text-black">
@@ -517,8 +639,7 @@ export default function VoiceTrainerHome() {
                   disabled={isCallActive}
                   onClick={() => {
                     setSelectedRole(role.id);
-                    setShowSummary(false);
-                    setMessages([]);
+                    resetSessionState();
                   }}
                   className={`text-left p-6 rounded-xl border transition cursor-pointer ${
                     isSelected
@@ -548,7 +669,7 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        {/* Paso 2: Selección de Formato (Interview / Mock Call) */}
+        {/* Paso 2: Selección de Nivel (BPO -> B2B / Role-Specific) */}
         <section className="space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">
             {t.step2}
@@ -558,9 +679,68 @@ export default function VoiceTrainerHome() {
               type="button"
               disabled={isCallActive}
               onClick={() => {
+                setSelectedLevel("bpo_to_b2b");
+                resetSessionState();
+              }}
+              className={`text-left p-5 rounded-xl border transition cursor-pointer ${
+                selectedLevel === "bpo_to_b2b"
+                  ? "border-white bg-zinc-900/90"
+                  : "border-zinc-800/80 bg-zinc-950 hover:border-zinc-600"
+              } disabled:opacity-50`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white tracking-wide">
+                  {t.levelBpoToB2b}
+                </span>
+                <span className="text-[11px] font-mono text-zinc-400">
+                  LVL · 01
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 mt-1.5">
+                {t.levelBpoToB2bSub}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={isCallActive}
+              onClick={() => {
+                setSelectedLevel("role_specific");
+                resetSessionState();
+              }}
+              className={`text-left p-5 rounded-xl border transition cursor-pointer ${
+                selectedLevel === "role_specific"
+                  ? "border-white bg-zinc-900/90"
+                  : "border-zinc-800/80 bg-zinc-950 hover:border-zinc-600"
+              } disabled:opacity-50`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white tracking-wide">
+                  {t.levelRoleSpecific}
+                </span>
+                <span className="text-[11px] font-mono text-zinc-400">
+                  LVL · 02
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 mt-1.5">
+                {t.levelRoleSpecificSub}
+              </p>
+            </button>
+          </div>
+        </section>
+
+        {/* Paso 3: Selección de Formato (Interview / Mock Call) */}
+        <section className="space-y-3">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">
+            {t.step3}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button
+              type="button"
+              disabled={isCallActive}
+              onClick={() => {
                 setSelectedMode("interview");
-                setShowSummary(false);
-                setMessages([]);
+                resetSessionState();
               }}
               className={`text-left p-5 rounded-xl border transition cursor-pointer ${
                 selectedMode === "interview"
@@ -586,8 +766,7 @@ export default function VoiceTrainerHome() {
               disabled={isCallActive}
               onClick={() => {
                 setSelectedMode("mock_call");
-                setShowSummary(false);
-                setMessages([]);
+                resetSessionState();
               }}
               className={`text-left p-5 rounded-xl border transition cursor-pointer ${
                 selectedMode === "mock_call"
@@ -615,7 +794,7 @@ export default function VoiceTrainerHome() {
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
             <div className="space-y-1">
               <span className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">
-                {t.activeSession} · {currentRole.code}
+                {t.activeSession} · {currentRole.code} · {levelBadge}
               </span>
               <h3 className="text-xl font-medium text-white">
                 {currentSession.title[uiLang]}
@@ -736,7 +915,7 @@ export default function VoiceTrainerHome() {
                   {t.feedbackTitle}
                 </h4>
                 <span className="text-xs font-mono text-zinc-400">
-                  {currentRole.code} · {selectedMode.toUpperCase()}
+                  {currentRole.code} · {levelBadge} · {selectedMode.toUpperCase()}
                 </span>
               </div>
 
@@ -745,133 +924,4 @@ export default function VoiceTrainerHome() {
               ) : (
                 <>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
-                      <span className="text-[11px] text-zinc-500 block">
-                        {t.scoreLabel}
-                      </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
-                        {score}/100
-                      </span>
-                    </div>
-                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
-                      <span className="text-[11px] text-zinc-500 block">
-                        {t.turnsLabel}
-                      </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
-                        {userResponses.length}
-                      </span>
-                    </div>
-                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
-                      <span className="text-[11px] text-zinc-500 block">
-                        {t.durationLabel}
-                      </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
-                        {formatTime(seconds)}
-                      </span>
-                    </div>
-                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
-                      <span className="text-[11px] text-zinc-500 block">
-                        {t.clarityLabel}
-                      </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
-                        {matchedKeywords.length}/{currentSession.keywords.length}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Rubros evaluados */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
-                      <span className="text-zinc-500 block mb-1">
-                        {t.criteriaStructure}
-                      </span>
-                      <span className="text-zinc-200 font-medium">
-                        {structureStatus}
-                      </span>
-                    </div>
-                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
-                      <span className="text-zinc-500 block mb-1">
-                        {t.criteriaNextSteps}
-                      </span>
-                      <span className="text-zinc-200 font-medium">
-                        {nextStepsStatus}
-                      </span>
-                    </div>
-                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
-                      <span className="text-zinc-500 block mb-1">
-                        {t.criteriaTone}
-                      </span>
-                      <span className="text-zinc-200 font-medium">
-                        {toneStatus}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Fortalezas y mejoras */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                    {strengths.length > 0 && (
-                      <div className="space-y-1.5">
-                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-300">
-                          {t.strengthsTitle}
-                        </p>
-                        <ul className="space-y-1.5 text-xs text-zinc-400 list-disc list-inside">
-                          {strengths.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {improvements.length > 0 && (
-                      <div className="space-y-1.5">
-                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-300">
-                          {t.improvementsTitle}
-                        </p>
-                        <ul className="space-y-1.5 text-xs text-zinc-400 list-disc list-inside">
-                          {improvements.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Ejemplo modelo de respuesta en inglés */}
-              <div className="bg-black border border-zinc-800 rounded-xl p-4 space-y-1">
-                <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                  {t.modelReplyTitle}
-                </p>
-                <p className="text-xs md:text-sm text-zinc-300 leading-relaxed">
-                  &ldquo;{currentSession.sampleStrongReplyEn}&rdquo;
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Botones de control de sesión */}
-          <div className="flex items-center justify-between pt-2">
-            {!isCallActive ? (
-              <button
-                type="button"
-                onClick={handleStartSession}
-                className="px-6 py-3 rounded-lg text-sm font-medium tracking-wide bg-white text-black hover:bg-zinc-200 transition cursor-pointer"
-              >
-                {showSummary ? t.resetSession : t.startSession}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleEndSession}
-                className="px-6 py-3 rounded-lg text-sm font-medium tracking-wide bg-zinc-900 text-white border border-zinc-600 hover:bg-zinc-800 transition cursor-pointer"
-              >
-                {t.endSession}
-              </button>
-            )}
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-}
+                    <div className="bg-black border border-zinc-

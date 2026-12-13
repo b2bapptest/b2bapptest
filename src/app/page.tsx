@@ -1,69 +1,140 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+type Scenario = {
+  id: string;
+  title: string;
+  difficulty: string;
+  prompt: string;
+  openingLine: string;
+};
+
+const SCENARIOS: Scenario[] = [
+  {
+    id: "retention-price",
+    title: "Retención: Cliente molesto por subida de tarifa",
+    difficulty: "Media",
+    prompt: "El cliente quiere cancelar porque notó un cobro mayor en su factura.",
+    openingLine: "Hola, vi mi factura de este mes y subió. Si no me lo ajustan hoy, quiero cancelar.",
+  },
+  {
+    id: "upsell-addon",
+    title: "Venta adicional: Ofrecer complemento de seguridad",
+    difficulty: "Fácil",
+    prompt: "El cliente ya confirmó su orden principal; evalúa agregar protección extra.",
+    openingLine: "Listo, ya quedó confirmada mi orden. ¿De qué se trata ese paquete adicional que mencionaste?",
+  },
+  {
+    id: "objection-competitor",
+    title: "Objeción: Comparación con otra empresa",
+    difficulty: "Difícil",
+    prompt: "El cliente dice que la competencia le ofrece más por menos dinero.",
+    openingLine: "La verdad otra empresa me está ofreciendo algo parecido más barato, ¿por qué debería quedarme aquí?",
+  },
+];
+
+export default function VoiceTrainerHome() {
+  const [selectedId, setSelectedId] = useState<string>(SCENARIOS[0].id);
+  const [isCallActive, setIsCallActive] = useState<boolean>(false);
+  const [seconds, setSeconds] = useState<number>(0);
+
+  const activeScenario =
+    SCENARIOS.find((item) => item.id === selectedId) ?? SCENARIOS[0];
+
+  const handleToggleCall = () => {
+    if (!isCallActive) {
+      setIsCallActive(true);
+      setSeconds(1);
+    } else {
+      setIsCallActive(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <header className="border-b border-slate-800 pb-4">
+          <p className="text-xs uppercase tracking-widest text-emerald-400">
+            MVP Entrenador de Voz BPO
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+          <h1 className="text-2xl md:text-3xl font-bold mt-1">
+            Cabina de Práctica para Agentes
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Selecciona un escenario, inicia la simulación y practica tu respuesta antes de conectar Retell AI y Supabase.
+          </p>
+        </header>
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {SCENARIOS.map((scenario) => {
+            const isSelected = scenario.id === activeScenario.id;
+            return (
+              <button
+                key={scenario.id}
+                type="button"
+                disabled={isCallActive}
+                onClick={() => setSelectedId(scenario.id)}
+                className={`text-left p-4 rounded-xl border transition ${
+                  isSelected
+                    ? "border-emerald-400 bg-slate-900"
+                    : "border-slate-800 bg-slate-900/50 hover:border-slate-700"
+                } disabled:opacity-60`}
+              >
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                  Dificultad: {scenario.difficulty}
+                </span>
+                <h2 className="font-semibold mt-2 text-sm md:text-base">
+                  {scenario.title}
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">{scenario.prompt}</p>
+              </button>
+            );
+          })}
+        </section>
+
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-xs text-slate-400">Escenario activo</span>
+              <h3 className="text-lg font-semibold">{activeScenario.title}</h3>
+            </div>
+            <div className="text-right">
+              <span className="text-xs text-slate-400 block">Estado</span>
+              <span
+                className={`text-sm font-medium ${
+                  isCallActive ? "text-emerald-400" : "text-slate-400"
+                }`}
+              >
+                {isCallActive ? `En llamada (${seconds}s)` : "Listo para iniciar"}
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <p className="text-xs uppercase text-slate-400 mb-1">
+              Frase inicial del cliente
+            </p>
+            <p className="text-sm md:text-base text-slate-200">
+              &ldquo;{activeScenario.openingLine}&rdquo;
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleToggleCall}
+              className={`px-5 py-2.5 rounded-lg font-medium text-sm transition cursor-pointer ${
+                isCallActive
+                  ? "bg-rose-600 hover:bg-rose-500 text-white"
+                  : "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+              }`}
+            >
+              {isCallActive ? "Colgar llamada" : "Iniciar llamada"}
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

@@ -19,6 +19,9 @@ type SessionConfig = {
   openingLineEn: string;
   followUpsEn: string[];
   keywords: string[];
+  actionKeywords: string[];
+  empathyKeywords: string[];
+  sampleStrongReplyEn: string;
 };
 
 type RoleTrack = {
@@ -59,7 +62,11 @@ const ROLE_TRACKS: RoleTrack[] = [
           "Got it. Looking at your past numbers, how did you manage your daily activity volume to consistently hit quota?",
           "That makes sense. Appreciate the clarity—that wraps up my questions for this scenario.",
         ],
-        keywords: ["quota", "value", "pain", "discovery", "meeting", "metrics", "follow"],
+        keywords: ["quota", "value", "pain", "discovery", "meeting", "metrics", "follow", "sequence", "outreach"],
+        actionKeywords: ["book", "calendar", "discovery", "next step", "follow up", "call", "test", "pilot"],
+        empathyKeywords: ["fair", "makes sense", "totally", "understand", "respect", "busy"],
+        sampleStrongReplyEn:
+          "I start by tying outreach to a specific trigger or operational bottleneck, keep the opener concise, and ask a low-friction question to book a brief discovery call.",
       },
       mock_call: {
         title: {
@@ -78,7 +85,11 @@ const ROLE_TRACKS: RoleTrack[] = [
           "Hmm, reducing manual bottlenecks is actually on our Q3 radar. What does a quick look at this involve?",
           "Alright, I'm open to a brief 15-minute intro next Tuesday morning. Send over an invite.",
         ],
-        keywords: ["seconds", "help", "reduce", "save", "team", "calendar", "tuesday", "brief"],
+        keywords: ["seconds", "help", "reduce", "save", "team", "calendar", "tuesday", "brief", "workflow"],
+        actionKeywords: ["15 minutes", "calendar", "invite", "tuesday", "book", "quick look", "intro", "schedule"],
+        empathyKeywords: ["totally get it", "right between", "keep it brief", "30 seconds", "fair enough"],
+        sampleStrongReplyEn:
+          "Totally get you're between meetings—I'll keep it to 20 seconds. We help operations teams cut manual handoff delays, and if that's relevant, we can test a quick 15-minute chat on Tuesday.",
       },
     },
   },
@@ -111,7 +122,11 @@ const ROLE_TRACKS: RoleTrack[] = [
           "And if the executive sponsor goes dark 60 days before renewal, what is your escalation playbook?",
           "Solid framework. Thanks for walking me through that—we can wrap up this simulation here.",
         ],
-        keywords: ["adoption", "stakeholder", "roi", "onboarding", "usage", "renewal", "value"],
+        keywords: ["adoption", "stakeholder", "roi", "onboarding", "usage", "renewal", "value", "churn", "plan"],
+        actionKeywords: ["action plan", "health check", "qbr", "enablement", "roadmap", "align", "check-in"],
+        empathyKeywords: ["understand", "frustrating", "prioritize", "partner", "listen", "aligned"],
+        sampleStrongReplyEn:
+          "First I audit where adoption stalled with key stakeholders, build a 30-day enablement plan tied to their KPIs, and validate ROI before renewal.",
       },
       mock_call: {
         title: {
@@ -130,7 +145,11 @@ const ROLE_TRACKS: RoleTrack[] = [
           "If we can get those managers trained this week and pull a clear ROI summary for my VP, that would help a lot.",
           "Sounds like a plan. Put those training slots on my calendar and let's review the numbers on Friday.",
         ],
-        keywords: ["understand", "roi", "training", "team", "goals", "friday", "plan", "support"],
+        keywords: ["understand", "roi", "training", "team", "goals", "friday", "plan", "support", "value"],
+        actionKeywords: ["session", "summary", "friday", "calendar", "walkthrough", "action items", "share"],
+        empathyKeywords: ["appreciate your honesty", "makes complete sense", "hear you", "fair", "valid"],
+        sampleStrongReplyEn:
+          "I appreciate your candor. Let's run a short manager enablement session this week and put together a clear ROI summary for your VP ahead of Friday's check-in.",
       },
     },
   },
@@ -141,7 +160,7 @@ const UI_TEXT = {
     brand: "CABINA DE ENTRENAMIENTO EJECUTIVO",
     title: "Simulador de Voz BDR & CSM",
     subtitle:
-      "Selecciona el rol y el formato. Practica tus respuestas en inglés frente a la contraparte US y recibe feedback inmediato.",
+      "Selecciona el rol y el formato. Practica tus respuestas en inglés frente a la contraparte US y recibe feedback detallado.",
     langLabel: "Idioma",
     step1: "01 · Selecciona el rol",
     step2: "02 · Selecciona el formato de sesión",
@@ -161,20 +180,24 @@ const UI_TEXT = {
     sendBtn: "Responder",
     youLabel: "Tú (Agente)",
     aiTyping: "Contraparte US respondiendo...",
-    feedbackTitle: "Resumen de desempeño (Simulación)",
-    turnsLabel: "Turnos completados",
+    feedbackTitle: "Diagnóstico detallado de desempeño",
+    scoreLabel: "Puntaje estimado",
+    turnsLabel: "Turnos",
     durationLabel: "Duración",
-    clarityLabel: "Impacto / Palabras clave",
-    feedbackNoteStrong:
-      "Buen ritmo y vocabulario orientado a valor y acción. Listo para llevar este flujo a voz real con Retell AI.",
-    feedbackNoteImprove:
-      "Intenta estructurar respuestas más concretas enfocadas en valor, métricas o siguientes pasos claros (next steps).",
+    clarityLabel: "Vocabulario clave",
+    criteriaStructure: "Estructura y extensión",
+    criteriaNextSteps: "Cierre y siguientes pasos",
+    criteriaTone: "Empatía y control",
+    strengthsTitle: "Puntos fuertes detectados",
+    improvementsTitle: "Qué mejorar en tu próxima ronda",
+    modelReplyTitle: "Ejemplo de respuesta sólida (US English)",
+    noTurnsWarning: "Aún no enviaste respuestas en esta sesión. Haz al menos 1 o 2 turnos para obtener un diagnóstico completo.",
   },
   en: {
     brand: "EXECUTIVE VOICE TRAINING STUDIO",
     title: "BDR & CSM Voice Simulator",
     subtitle:
-      "Select your track and format. Practice your responses in English against a US counterpart and get instant feedback.",
+      "Select your track and format. Practice your responses in English against a US counterpart and get detailed feedback.",
     langLabel: "Language",
     step1: "01 · Select role track",
     step2: "02 · Select session format",
@@ -194,14 +217,18 @@ const UI_TEXT = {
     sendBtn: "Reply",
     youLabel: "You (Agent)",
     aiTyping: "US counterpart responding...",
-    feedbackTitle: "Performance Summary (Simulation)",
-    turnsLabel: "Turns completed",
+    feedbackTitle: "Detailed Performance Diagnostic",
+    scoreLabel: "Estimated score",
+    turnsLabel: "Turns",
     durationLabel: "Duration",
-    clarityLabel: "Impact / Keywords",
-    feedbackNoteStrong:
-      "Strong pacing and value-driven vocabulary. Ready to take this exact flow into live voice with Retell AI.",
-    feedbackNoteImprove:
-      "Try structuring tighter responses anchored on business value, metrics, or clear next steps.",
+    clarityLabel: "Key vocabulary",
+    criteriaStructure: "Structure & length",
+    criteriaNextSteps: "Closing & next steps",
+    criteriaTone: "Empathy & control",
+    strengthsTitle: "Detected strengths",
+    improvementsTitle: "What to improve next round",
+    modelReplyTitle: "Strong reference reply (US English)",
+    noTurnsWarning: "No replies sent in this session yet. Complete 1 or 2 turns to get a full diagnostic.",
   },
 } as const;
 
@@ -224,7 +251,6 @@ export default function VoiceTrainerHome() {
     ROLE_TRACKS.find((role) => role.id === selectedRole) ?? ROLE_TRACKS[0];
   const currentSession = currentRole.modes[selectedMode];
 
-  // Temporizador real durante la sesión
   useEffect(() => {
     if (!isCallActive) return;
     const interval = setInterval(() => {
@@ -233,7 +259,6 @@ export default function VoiceTrainerHome() {
     return () => clearInterval(interval);
   }, [isCallActive]);
 
-  // Auto-scroll al último mensaje
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isAiThinking]);
@@ -281,7 +306,6 @@ export default function VoiceTrainerHome() {
     setUserInput("");
     setIsAiThinking(true);
 
-    // Calcular turno actual del usuario para elegir la siguiente respuesta simulada
     const userTurnCount = updatedMessages.filter((m) => m.sender === "user").length;
     const nextAiLine =
       currentSession.followUpsEn[
@@ -301,14 +325,136 @@ export default function VoiceTrainerHome() {
     }, 850);
   };
 
-  // Cálculo simple de evaluación para el resumen final
+  // Evaluación detallada basada en longitud, palabras clave del rol, next steps y tono
   const userResponses = messages.filter((m) => m.sender === "user");
   const combinedUserText = userResponses.map((m) => m.text.toLowerCase()).join(" ");
+
+  const avgWords =
+    userResponses.length > 0
+      ? Math.round(
+          userResponses.reduce(
+            (acc, item) => acc + item.text.trim().split(/\s+/).length,
+            0
+          ) / userResponses.length
+        )
+      : 0;
+
   const matchedKeywords = currentSession.keywords.filter((kw) =>
     combinedUserText.includes(kw)
   );
-  const isStrongPerformance =
-    userResponses.length >= 2 && matchedKeywords.length >= 2;
+  const matchedActions = currentSession.actionKeywords.filter((kw) =>
+    combinedUserText.includes(kw)
+  );
+  const matchedEmpathy = currentSession.empathyKeywords.filter((kw) =>
+    combinedUserText.includes(kw)
+  );
+
+  // Puntaje de 0 a 100
+  let score = 0;
+  if (userResponses.length > 0) {
+    score += Math.min(25, userResponses.length * 10);
+    if (avgWords >= 10 && avgWords <= 45) {
+      score += 25;
+    } else if (avgWords >= 6) {
+      score += 15;
+    } else {
+      score += 5;
+    }
+    score += Math.min(25, matchedKeywords.length * 8);
+    score += Math.min(15, matchedActions.length * 8);
+    score += Math.min(10, matchedEmpathy.length * 5);
+  }
+  score = Math.min(100, score);
+
+  const structureStatus =
+    avgWords >= 10 && avgWords <= 45
+      ? uiLang === "es"
+        ? `Adecuada (~${avgWords} palabras/turno)`
+        : `Well-paced (~${avgWords} words/turn)`
+      : avgWords === 0
+      ? "—"
+      : avgWords < 10
+      ? uiLang === "es"
+        ? `Muy breve (~${avgWords} palabras/turno)`
+        : `Too brief (~${avgWords} words/turn)`
+      : uiLang === "es"
+      ? `Muy extensa (~${avgWords} palabras/turno)`
+      : `Too wordy (~${avgWords} words/turn)`;
+
+  const nextStepsStatus =
+    matchedActions.length > 0
+      ? uiLang === "es"
+        ? "Presente (propone acción/paso claro)"
+        : "Present (clear action/next step)"
+      : uiLang === "es"
+      ? "Débil o ausente"
+      : "Weak or missing";
+
+  const toneStatus =
+    matchedEmpathy.length > 0
+      ? uiLang === "es"
+        ? "Empático y receptivo"
+        : "Empathetic & composed"
+      : uiLang === "es"
+      ? "Directo (puedes sumar más empatía)"
+      : "Direct (add more acknowledgment)";
+
+  const strengths: string[] = [];
+  const improvements: string[] = [];
+
+  if (userResponses.length >= 2) {
+    strengths.push(
+      uiLang === "es"
+        ? `Sostuviste ${userResponses.length} turnos de conversación sin cortar antes de tiempo.`
+        : `Held ${userResponses.length} conversation turns without ending early.`
+    );
+  } else if (userResponses.length === 1) {
+    improvements.push(
+      uiLang === "es"
+        ? "Responde al menos 2 o 3 turnos para practicar objeciones y cierre."
+        : "Reply across at least 2–3 turns to practice objections and closing."
+    );
+  }
+
+  if (matchedKeywords.length >= 2) {
+    strengths.push(
+      uiLang === "es"
+        ? `Incorporaste vocabulario clave del rol (${matchedKeywords.slice(0, 3).join(", ")}).`
+        : `Used key domain vocabulary (${matchedKeywords.slice(0, 3).join(", ")}).`
+    );
+  } else if (userResponses.length > 0) {
+    improvements.push(
+      uiLang === "es"
+        ? `Incluye más términos clave del escenario, por ejemplo: ${currentSession.keywords.slice(0, 3).join(", ")}.`
+        : `Include more scenario keywords, such as: ${currentSession.keywords.slice(0, 3).join(", ")}.`
+    );
+  }
+
+  if (matchedActions.length > 0) {
+    strengths.push(
+      uiLang === "es"
+        ? "Planteaste acciones concretas o siguientes pasos."
+        : "Proposed concrete actions or next steps."
+    );
+  } else if (userResponses.length > 0) {
+    improvements.push(
+      uiLang === "es"
+        ? "Cierra tus respuestas con un siguiente paso claro (ej. agendar llamada breve, plan de acción o revisión)."
+        : "Close with a clear next step (e.g., booking a brief call, action plan, or follow-up)."
+    );
+  }
+
+  if (avgWords > 0 && (avgWords < 10 || avgWords > 45)) {
+    improvements.push(
+      uiLang === "es"
+        ? avgWords < 10
+          ? "Amplía un poco tus respuestas (idealmente 12 a 35 palabras) dando contexto y resultado."
+          : "Resume más: en llamadas o entrevistas US las respuestas cortas y al grano suelen funcionar mejor."
+        : avgWords < 10
+        ? "Expand slightly (ideally 12–35 words) to state context and outcome."
+        : "Tighten your replies: concise, punchy answers land better in US calls and interviews."
+    );
+  }
 
   return (
     <main className="min-h-screen bg-black text-zinc-100 px-6 py-10 md:px-12 selection:bg-white selection:text-black">
@@ -500,7 +646,6 @@ export default function VoiceTrainerHome() {
             </div>
           </div>
 
-          {/* Vista previa antes de iniciar o Transcripción en vivo */}
           {!isCallActive && messages.length === 0 ? (
             <div className="bg-black border border-zinc-800/90 rounded-xl p-5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -562,7 +707,6 @@ export default function VoiceTrainerHome() {
                 <div ref={chatEndRef} />
               </div>
 
-              {/* Caja de respuesta del agente mientras la llamada está activa */}
               {isCallActive && (
                 <form onSubmit={handleSendMessage} className="flex gap-3 pt-1">
                   <input
@@ -584,10 +728,10 @@ export default function VoiceTrainerHome() {
             </div>
           )}
 
-          {/* Resumen de evaluación al finalizar */}
+          {/* Feedback detallado al finalizar */}
           {showSummary && (
-            <div className="bg-zinc-900/70 border border-zinc-700 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div className="bg-zinc-900/70 border border-zinc-700 rounded-2xl p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
                 <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
                   {t.feedbackTitle}
                 </h4>
@@ -596,36 +740,113 @@ export default function VoiceTrainerHome() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="bg-black border border-zinc-800 rounded-lg p-3">
-                  <span className="text-[11px] text-zinc-500 block">
-                    {t.turnsLabel}
-                  </span>
-                  <span className="text-lg font-mono text-white mt-0.5 block">
-                    {userResponses.length}
-                  </span>
-                </div>
-                <div className="bg-black border border-zinc-800 rounded-lg p-3">
-                  <span className="text-[11px] text-zinc-500 block">
-                    {t.durationLabel}
-                  </span>
-                  <span className="text-lg font-mono text-white mt-0.5 block">
-                    {formatTime(seconds)}
-                  </span>
-                </div>
-                <div className="bg-black border border-zinc-800 rounded-lg p-3">
-                  <span className="text-[11px] text-zinc-500 block">
-                    {t.clarityLabel}
-                  </span>
-                  <span className="text-lg font-mono text-white mt-0.5 block">
-                    {matchedKeywords.length}/{currentSession.keywords.length}
-                  </span>
-                </div>
-              </div>
+              {userResponses.length === 0 ? (
+                <p className="text-sm text-zinc-400">{t.noTurnsWarning}</p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
+                      <span className="text-[11px] text-zinc-500 block">
+                        {t.scoreLabel}
+                      </span>
+                      <span className="text-lg font-mono text-white mt-0.5 block">
+                        {score}/100
+                      </span>
+                    </div>
+                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
+                      <span className="text-[11px] text-zinc-500 block">
+                        {t.turnsLabel}
+                      </span>
+                      <span className="text-lg font-mono text-white mt-0.5 block">
+                        {userResponses.length}
+                      </span>
+                    </div>
+                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
+                      <span className="text-[11px] text-zinc-500 block">
+                        {t.durationLabel}
+                      </span>
+                      <span className="text-lg font-mono text-white mt-0.5 block">
+                        {formatTime(seconds)}
+                      </span>
+                    </div>
+                    <div className="bg-black border border-zinc-800 rounded-xl p-3">
+                      <span className="text-[11px] text-zinc-500 block">
+                        {t.clarityLabel}
+                      </span>
+                      <span className="text-lg font-mono text-white mt-0.5 block">
+                        {matchedKeywords.length}/{currentSession.keywords.length}
+                      </span>
+                    </div>
+                  </div>
 
-              <p className="text-sm text-zinc-300 leading-relaxed">
-                {isStrongPerformance ? t.feedbackNoteStrong : t.feedbackNoteImprove}
-              </p>
+                  {/* Rubros evaluados */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
+                      <span className="text-zinc-500 block mb-1">
+                        {t.criteriaStructure}
+                      </span>
+                      <span className="text-zinc-200 font-medium">
+                        {structureStatus}
+                      </span>
+                    </div>
+                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
+                      <span className="text-zinc-500 block mb-1">
+                        {t.criteriaNextSteps}
+                      </span>
+                      <span className="text-zinc-200 font-medium">
+                        {nextStepsStatus}
+                      </span>
+                    </div>
+                    <div className="bg-black/70 border border-zinc-800/80 rounded-xl p-3.5">
+                      <span className="text-zinc-500 block mb-1">
+                        {t.criteriaTone}
+                      </span>
+                      <span className="text-zinc-200 font-medium">
+                        {toneStatus}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Fortalezas y mejoras */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    {strengths.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-300">
+                          {t.strengthsTitle}
+                        </p>
+                        <ul className="space-y-1.5 text-xs text-zinc-400 list-disc list-inside">
+                          {strengths.map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {improvements.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-300">
+                          {t.improvementsTitle}
+                        </p>
+                        <ul className="space-y-1.5 text-xs text-zinc-400 list-disc list-inside">
+                          {improvements.map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* Ejemplo modelo de respuesta en inglés */}
+              <div className="bg-black border border-zinc-800 rounded-xl p-4 space-y-1">
+                <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+                  {t.modelReplyTitle}
+                </p>
+                <p className="text-xs md:text-sm text-zinc-300 leading-relaxed">
+                  &ldquo;{currentSession.sampleStrongReplyEn}&rdquo;
+                </p>
+              </div>
             </div>
           )}
 

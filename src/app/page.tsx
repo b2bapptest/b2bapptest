@@ -25,6 +25,7 @@ type SessionConfig = {
   counterpartRole: string;
   openingLineEn: string;
   followUpsEn: string[];
+  interviewWrapUpEn?: string;
   turnHints: TurnCoachingHint[];
   keywords: string[];
   actionKeywords: string[];
@@ -91,6 +92,7 @@ type SpeechRecognitionInstance = {
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 const STORAGE_KEY = "bdr_csm_voice_trainer_history_v1";
+const INTERVIEW_MAX_USER_QUESTIONS = 2;
 
 const WAVE_BAR_HEIGHTS = [
   22, 44, 68, 38, 82, 56, 32, 88, 50, 66, 36, 78, 54, 28, 72, 46, 80, 40, 62, 30,
@@ -117,8 +119,8 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · BDR Interview",
           },
           description: {
-            es: "Como traducir experiencia en BPO, metricas y manejo de objeciones hacia prospeccion B2B en EE. UU.",
-            en: "Translating BPO background, metrics, and objection handling into US B2B outbound prospecting.",
+            es: "2 preguntas clave para traducir tu base BPO hacia prospeccion B2B en EE. UU. y cierre rapido.",
+            en: "2 focused questions translating your BPO foundation into US B2B outbound prospecting, followed by a quick wrap-up.",
           },
           counterpartRole: "Sales Manager · US B2B Team",
           openingLineEn:
@@ -126,8 +128,9 @@ const ROLE_TRACKS: RoleTrack[] = [
           followUpsEn: [
             "A common trap coming from BPO is sounding too scripted on cold calls. How do you keep your tone conversational and peer-to-peer with a US decision-maker?",
             "In B2B outbound, you're often starting from zero instead of inbound queues. How do you stay disciplined with daily outreach and follow-ups?",
-            "Makes sense. That gives me a clear picture of how you plan to make the jump—we can wrap here.",
           ],
+          interviewWrapUpEn:
+            "Quick wrap-up: I hear strong call stamina and a clear plan to move from BPO structure to peer-level B2B outreach. Hit end and evaluate whenever you're ready for your feedback.",
           turnHints: [
             {
               techniqueName: "CAR Bridge (Context -> Action -> Result)",
@@ -152,14 +155,14 @@ const ROLE_TRACKS: RoleTrack[] = [
               },
             },
             {
-              techniqueName: "Cadence & Next-Step Ownership",
+              techniqueName: "Quick Wrap-Up Ready",
               objective: {
-                es: "Demostrar constancia diaria y cierre claro hacia una conversacion de valor.",
-                en: "Show daily discipline and clear ownership of next steps.",
+                es: "Cierre de entrevista completado: pasa a evaluar tu rendimiento.",
+                en: "Interview questions wrapped: end the session to review your coaching feedback.",
               },
               guidingQuestion: {
-                es: "¿Como organizas tu rutina diaria y que siguiente paso propones al cerrar?",
-                en: "How do you structure daily execution and propose a clear next step?",
+                es: "Finaliza la entrevista para ver tu diagnostico y respuesta calibrada.",
+                en: "End the interview to inspect your diagnosis and calibrated reply.",
               },
             },
           ],
@@ -260,8 +263,8 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · Advanced BDR Interview",
           },
           description: {
-            es: "Secuencias multicanal, calificacion BANT/MEDDIC, desbloqueo de VPs y ejecucion de cuota.",
-            en: "Multi-channel sequences, qualification frameworks, unlocking VPs, and quota execution.",
+            es: "2 preguntas de ejecucion comercial en secuencias, objeciones ejecutivas y embudo, mas cierre rapido.",
+            en: "2 focused questions on multi-touch sequences, executive pushback, and funnel execution, plus a quick wrap-up.",
           },
           counterpartRole: "VP of Sales · US Tech Company",
           openingLineEn:
@@ -269,8 +272,9 @@ const ROLE_TRACKS: RoleTrack[] = [
           followUpsEn: [
             "Suppose that VP replies 'We already have a vendor for this.' How do you pivot into a sharp contrast question without sounding pushy?",
             "Looking at your past quota attainment, what broke down most often in your funnel and how did you fix it?",
-            "Solid breakdown. Appreciate how specific your answers are—that wraps up this round.",
           ],
+          interviewWrapUpEn:
+            "Quick wrap-up: solid breakdown on sequencing and staying composed under pushback. End the interview whenever you're ready for your detailed coaching report.",
           turnHints: [
             {
               techniqueName: "Trigger + Multi-Touch + Contrast",
@@ -295,14 +299,14 @@ const ROLE_TRACKS: RoleTrack[] = [
               },
             },
             {
-              techniqueName: "Funnel Diagnosis & Iteration",
+              techniqueName: "Quick Wrap-Up Ready",
               objective: {
-                es: "Hablar con precision de conversion, cuellos de botella y ajuste de habitos.",
-                en: "Speak clearly about conversion bottlenecks and disciplined iteration.",
+                es: "Cierre de entrevista completado: pasa a evaluar tu rendimiento.",
+                en: "Interview questions wrapped: end the session to review your coaching feedback.",
               },
               guidingQuestion: {
-                es: "¿Que metrica ajustaste y que cambio en tu tasa de reuniones o cuota?",
-                en: "Which conversion lever did you adjust, and what shifted in your pipeline?",
+                es: "Finaliza la entrevista para ver tu diagnostico y respuesta calibrada.",
+                en: "End the interview to inspect your diagnosis and calibrated reply.",
               },
             },
           ],
@@ -418,8 +422,8 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · CSM Interview",
           },
           description: {
-            es: "Como pasar de resolucion reactiva o retencion en BPO a gestion proactiva de cuentas B2B.",
-            en: "Transitioning from reactive support or BPO retention into proactive B2B account management.",
+            es: "2 preguntas clave para pasar de soporte/retencion en BPO a gestion proactiva de cuentas B2B y cierre rapido.",
+            en: "2 focused questions shifting from BPO support/retention into proactive B2B account growth, followed by a quick wrap-up.",
           },
           counterpartRole: "Director of Customer Success · US B2B",
           openingLineEn:
@@ -427,8 +431,9 @@ const ROLE_TRACKS: RoleTrack[] = [
           followUpsEn: [
             "In B2B, a happy user doesn't always equal a renewed contract if the economic buyer doesn't see ROI. How do you engage leadership early?",
             "How do you handle a client who treats Customer Success like free tech support instead of a strategic partner?",
-            "Great perspective on making that transition—we can wrap up here.",
           ],
+          interviewWrapUpEn:
+            "Quick wrap-up: good focus on pairing speed with proactive outcomes and stakeholder alignment. End the interview whenever you're ready for your feedback.",
           turnHints: [
             {
               techniqueName: "Reactive-to-Proactive Shift",
@@ -453,14 +458,14 @@ const ROLE_TRACKS: RoleTrack[] = [
               },
             },
             {
-              techniqueName: "Strategic Boundary Setting",
+              techniqueName: "Quick Wrap-Up Ready",
               objective: {
-                es: "Resolver lo urgente sin quedarte atrapado solo en soporte operativo.",
-                en: "Address immediate needs while elevating into strategic planning.",
+                es: "Cierre de entrevista completado: pasa a evaluar tu rendimiento.",
+                en: "Interview questions wrapped: end the session to review your coaching feedback.",
               },
               guidingQuestion: {
-                es: "¿Como reencuadras una peticion operativa hacia metas de negocio y plan?",
-                en: "How do you reframe a support request around business goals and a plan?",
+                es: "Finaliza la entrevista para ver tu diagnostico y respuesta calibrada.",
+                en: "End the interview to inspect your diagnosis and calibrated reply.",
               },
             },
           ],
@@ -545,8 +550,8 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · Advanced CSM Interview",
           },
           description: {
-            es: "Cuentas en riesgo, multithreading con stakeholders, expansion y playbooks de renovacion.",
-            en: "At-risk accounts, stakeholder multithreading, expansion, and renewal playbooks.",
+            es: "2 preguntas sobre recuperacion de adopcion, expansion y renovacion con sponsors, mas cierre rapido.",
+            en: "2 focused questions on adoption recovery, expansion, and sponsor alignment, plus a quick wrap-up.",
           },
           counterpartRole: "Head of Customer Success · US SaaS",
           openingLineEn:
@@ -554,8 +559,9 @@ const ROLE_TRACKS: RoleTrack[] = [
           followUpsEn: [
             "Once you stabilized their usage, how did you introduce an expansion conversation without breaking trust?",
             "And if the executive sponsor goes dark 60 days before renewal, what is your escalation playbook?",
-            "Solid framework. Thanks for walking me through that—we can wrap up this simulation here.",
           ],
+          interviewWrapUpEn:
+            "Quick wrap-up: clear structure around risk recovery and protecting renewal momentum. End the interview whenever you're ready for your coaching report.",
           turnHints: [
             {
               techniqueName: "Risk Diagnosis -> Success Plan -> ROI",
@@ -580,14 +586,14 @@ const ROLE_TRACKS: RoleTrack[] = [
               },
             },
             {
-              techniqueName: "Multi-Threaded Risk Playbook",
+              techniqueName: "Quick Wrap-Up Ready",
               objective: {
-                es: "Activar otros stakeholders y escalar con estructura antes de que avance el riesgo.",
-                en: "Engage secondary champions and execute a structured escalation.",
+                es: "Cierre de entrevista completado: pasa a evaluar tu rendimiento.",
+                en: "Interview questions wrapped: end the session to review your coaching feedback.",
               },
               guidingQuestion: {
-                es: "¿A quien involucras y que paso das cuando el sponsor deja de responder?",
-                en: "Who do you engage, and what step do you take when a sponsor goes quiet?",
+                es: "Finaliza la entrevista para ver tu diagnostico y respuesta calibrada.",
+                en: "End the interview to inspect your diagnosis and calibrated reply.",
               },
             },
           ],
@@ -674,31 +680,26 @@ const UI_TEXT = {
     brand: "STUDIO DE VOZ B2B",
     title: "Entrenador de Conversacion",
     subtitle:
-      "Interfaz en espanol o ingles. Contraparte simulada siempre en ingles US.",
-    langLabel: "Idioma",
-    roleMenuLabel: "Rol",
-    comingSoonBadge: "Coming Soon",
-    comingSoonSub: "Mas roles B2B en camino",
-    levelLabel: "Nivel",
+      "Configura con menus desplegables y pasa a una cabina limpia sin distracciones al hablar.",
+    roleSelectLabel: "Rol",
+    levelSelectLabel: "Nivel",
+    modeSelectLabel: "Formato",
+    comingSoonOption: "Mas roles B2B (Coming Soon)",
     levelBpoToB2b: "BPO -> B2B",
-    levelBpoToB2bSub: "Salto desde BPO o soporte hacia B2B",
     levelRoleSpecific: "Role-Specific",
-    levelRoleSpecificSub: "Practica enfocada en el rol",
-    modeLabel: "Formato",
-    modeInterview: "Interview",
-    modeInterviewSub: "Entrevista con lider US",
+    modeInterview: "Interview (2 preguntas + cierre)",
     modeMockCall: "Mock Call",
-    modeMockCallSub: "Llamada simulada US",
-    status: "Estado",
     inCall: "En vivo",
     listeningSignal: "Escuchando",
     aiSpeakingSignal: "Respondiendo",
     ready: "Listo",
+    interviewWrappedBadge: "Entrevista cerrada · Lista para evaluar",
     startSession: "Iniciar",
     endSession: "Finalizar y evaluar",
-    resetSession: "Reiniciar",
+    resetSession: "Nueva sesion",
     transcriptTitle: "Transcripcion · US English",
     inputPlaceholder: "Usa el microfono o escribe tu respuesta en ingles...",
+    interviewDonePlaceholder: "Entrevista cerrada. Pulsa 'Finalizar y evaluar' para tu coaching.",
     micAriaStart: "Activar microfono (EN)",
     micAriaStop: "Detener microfono",
     micListeningHint: "Escuchando en ingles US... habla y luego envia.",
@@ -706,7 +707,7 @@ const UI_TEXT = {
     sendBtn: "Enviar",
     youLabel: "Tu",
     aiTyping: "Contraparte US respondiendo...",
-    hintToggle: "Ver pista",
+    hintToggle: "Pista",
     hintHide: "Ocultar pista",
     hintTechniqueLabel: "Marco",
     hintObjectiveLabel: "Objetivo",
@@ -723,7 +724,7 @@ const UI_TEXT = {
     recommendationsTitle: "Recomendaciones extra",
     modelReplyTitle: "Respuesta calibrada High-Ticket (US English)",
     noTurnsWarning:
-      "Envia al menos 1 o 2 respuestas para generar el analisis de coaching.",
+      "Envia al menos 1 respuesta para generar el analisis de coaching.",
     historyTitle: "Historial reciente",
     historyEmpty: "Sin sesiones guardadas todavia.",
     clearHistory: "Borrar",
@@ -732,31 +733,26 @@ const UI_TEXT = {
     brand: "B2B VOICE STUDIO",
     title: "Conversation Trainer",
     subtitle:
-      "Interface in Spanish or English. Simulated counterpart always speaks US English.",
-    langLabel: "Language",
-    roleMenuLabel: "Role",
-    comingSoonBadge: "Coming Soon",
-    comingSoonSub: "More B2B roles arriving",
-    levelLabel: "Level",
+      "Pick options via clean dropdowns, then enter a distraction-free voice booth while speaking.",
+    roleSelectLabel: "Role",
+    levelSelectLabel: "Level",
+    modeSelectLabel: "Format",
+    comingSoonOption: "More B2B roles (Coming Soon)",
     levelBpoToB2b: "BPO -> B2B",
-    levelBpoToB2bSub: "Transitioning from BPO or support to B2B",
     levelRoleSpecific: "Role-Specific",
-    levelRoleSpecificSub: "Targeted practice for the role",
-    modeLabel: "Format",
-    modeInterview: "Interview",
-    modeInterviewSub: "US hiring manager interview",
+    modeInterview: "Interview (2 questions + wrap-up)",
     modeMockCall: "Mock Call",
-    modeMockCallSub: "Simulated live US call",
-    status: "Status",
     inCall: "Live",
     listeningSignal: "Listening",
     aiSpeakingSignal: "Responding",
     ready: "Ready",
+    interviewWrappedBadge: "Interview wrapped · Ready to evaluate",
     startSession: "Start",
     endSession: "End & evaluate",
-    resetSession: "Reset",
+    resetSession: "New session",
     transcriptTitle: "Transcript · US English",
     inputPlaceholder: "Use the mic or type your reply in English...",
+    interviewDonePlaceholder: "Interview wrapped. Click 'End & evaluate' for your coaching report.",
     micAriaStart: "Start microphone (EN)",
     micAriaStop: "Stop microphone",
     micListeningHint: "Listening in US English... speak clearly, then send.",
@@ -764,7 +760,7 @@ const UI_TEXT = {
     sendBtn: "Send",
     youLabel: "You",
     aiTyping: "US counterpart responding...",
-    hintToggle: "Show hint",
+    hintToggle: "Hint",
     hintHide: "Hide hint",
     hintTechniqueLabel: "Framework",
     hintObjectiveLabel: "Objective",
@@ -781,7 +777,7 @@ const UI_TEXT = {
     recommendationsTitle: "Extra recommendations",
     modelReplyTitle: "High-ticket calibrated reply (US English)",
     noTurnsWarning:
-      "Send at least 1 or 2 replies to generate a coaching breakdown.",
+      "Send at least 1 reply to generate a coaching breakdown.",
     historyTitle: "Recent history",
     historyEmpty: "No saved sessions yet.",
     clearHistory: "Clear",
@@ -795,6 +791,7 @@ export default function VoiceTrainerHome() {
   const [selectedMode, setSelectedMode] = useState<ModeId>("interview");
 
   const [isCallActive, setIsCallActive] = useState<boolean>(false);
+  const [interviewWrapped, setInterviewWrapped] = useState<boolean>(false);
   const [seconds, setSeconds] = useState<number>(0);
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInput, setUserInput] = useState<string>("");
@@ -861,7 +858,7 @@ export default function VoiceTrainerHome() {
   };
 
   const toggleRecording = () => {
-    if (!speechSupported || !isCallActive || isAiThinking) return;
+    if (!speechSupported || !isCallActive || isAiThinking || interviewWrapped) return;
 
     if (isRecording) {
       stopRecording();
@@ -916,6 +913,7 @@ export default function VoiceTrainerHome() {
 
   const resetSessionState = () => {
     stopRecording();
+    setInterviewWrapped(false);
     setShowSummary(false);
     setCoachingReport(null);
     setMessages([]);
@@ -1019,6 +1017,7 @@ export default function VoiceTrainerHome() {
 
   const handleStartSession = () => {
     stopRecording();
+    setInterviewWrapped(false);
     setShowSummary(false);
     setCoachingReport(null);
     setShowHint(false);
@@ -1038,6 +1037,7 @@ export default function VoiceTrainerHome() {
   const handleEndSession = async () => {
     stopRecording();
     setIsCallActive(false);
+    setInterviewWrapped(false);
     setIsAiThinking(false);
     setShowSummary(true);
     saveSessionToHistory(score, userResponses.length, seconds);
@@ -1077,7 +1077,7 @@ export default function VoiceTrainerHome() {
       stopRecording();
     }
     const trimmed = userInput.trim();
-    if (!trimmed || !isCallActive || isAiThinking) return;
+    if (!trimmed || !isCallActive || isAiThinking || interviewWrapped) return;
 
     const currentStamp = formatTime(seconds);
     const updatedMessages: Message[] = [
@@ -1087,9 +1087,27 @@ export default function VoiceTrainerHome() {
 
     setMessages(updatedMessages);
     setUserInput("");
-    setIsAiThinking(true);
 
     const userTurnCount = updatedMessages.filter((m) => m.sender === "user").length;
+
+    // En formato interview: tras 2 respuestas del usuario, el agente da un cierre rapido y frena mas preguntas
+    if (selectedMode === "interview" && userTurnCount >= INTERVIEW_MAX_USER_QUESTIONS) {
+      const quickWrapUp =
+        currentSession.interviewWrapUpEn ||
+        "Quick wrap-up: that gives me enough signal on your approach. End the interview whenever you're ready for your feedback.";
+      setInterviewWrapped(true);
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "ai",
+          text: quickWrapUp,
+          timestamp: formatTime(seconds + 1),
+        },
+      ]);
+      return;
+    }
+
+    setIsAiThinking(true);
     const defaultFollowUpEn =
       currentSession.followUpsEn[
         Math.min(userTurnCount - 1, currentSession.followUpsEn.length - 1)
@@ -1146,36 +1164,39 @@ export default function VoiceTrainerHome() {
   };
 
   return (
-    <main className="relative min-h-screen bg-[#070709] text-zinc-100 px-6 py-12 md:px-12 md:py-16 selection:bg-[#EAE3D2] selection:text-[#070709] overflow-x-hidden">
+    <main className="relative min-h-screen bg-[#070709] text-zinc-100 px-6 py-10 md:px-12 md:py-14 selection:bg-[#EAE3D2] selection:text-[#070709] overflow-x-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(234,227,210,0.065),transparent_70%)]"
       />
 
-      <div className="relative max-w-3xl mx-auto space-y-12">
-        <header className="flex flex-wrap items-center justify-between gap-6 border-b border-white/[0.07] pb-8">
-          <div className="space-y-2">
+      <div className="relative max-w-2xl mx-auto space-y-8">
+        {/* Encabezado minimalista: se compacta automaticamente al estar en llamada */}
+        <header className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-6">
+          <div className="space-y-1">
             <div className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#EAE3D2]" />
-              <p className="text-[11px] font-mono uppercase tracking-[0.28em] text-[#D8CBB2]/80">
+              <p className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#D8CBB2]/80">
                 {t.brand}
               </p>
             </div>
-            <h1 className="text-2xl md:text-[34px] font-light tracking-[-0.03em] text-white leading-tight">
+            <h1 className="text-xl md:text-2xl font-light tracking-[-0.025em] text-white">
               {t.title}
             </h1>
-            <p className="text-sm text-zinc-400 font-light max-w-xl leading-relaxed">
-              {t.subtitle}
-            </p>
+            {!isCallActive && (
+              <p className="text-xs md:text-sm text-zinc-400 font-light leading-relaxed pt-0.5">
+                {t.subtitle}
+              </p>
+            )}
           </div>
 
-          <div className="inline-flex items-center rounded-full border border-white/[0.09] bg-white/[0.025] p-1 backdrop-blur-md">
+          <div className="inline-flex items-center rounded-full border border-white/[0.09] bg-white/[0.025] p-1 backdrop-blur-md shrink-0">
             <button
               type="button"
               onClick={() => setUiLang("es")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
                 uiLang === "es"
-                  ? "bg-[#EAE3D2] text-[#070709] font-medium shadow-sm"
+                  ? "bg-[#EAE3D2] text-[#070709] font-medium"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -1184,9 +1205,9 @@ export default function VoiceTrainerHome() {
             <button
               type="button"
               onClick={() => setUiLang("en")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
                 uiLang === "en"
-                  ? "bg-[#EAE3D2] text-[#070709] font-medium shadow-sm"
+                  ? "bg-[#EAE3D2] text-[#070709] font-medium"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -1195,184 +1216,95 @@ export default function VoiceTrainerHome() {
           </div>
         </header>
 
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500">
-              {t.roleMenuLabel}
-            </span>
-            <span className="text-xs text-zinc-300/90 font-light">
-              {currentRole.name[uiLang]}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            {ROLE_TRACKS.map((role) => {
-              const active = role.id === selectedRole;
-              return (
-                <button
-                  key={role.id}
-                  type="button"
-                  disabled={isCallActive}
-                  onClick={() => {
-                    setSelectedRole(role.id);
-                    resetSessionState();
-                  }}
-                  className={`group text-left px-5 py-4 rounded-2xl border backdrop-blur-md transition-all duration-300 cursor-pointer ${
-                    active
-                      ? "border-[#EAE3D2]/60 bg-white/[0.05] shadow-[0_14px_34px_-18px_rgba(234,227,210,0.28)]"
-                      : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.16] hover:bg-white/[0.03]"
-                  } disabled:opacity-40`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-mono tracking-[0.18em] text-white">
-                      {role.code}
-                    </span>
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                        active
-                          ? "bg-[#EAE3D2] scale-125"
-                          : "bg-zinc-700 group-hover:bg-zinc-500"
-                      }`}
-                    />
-                  </div>
-                  <p className="text-xs text-zinc-400 font-light mt-2.5 line-clamp-2 leading-relaxed">
-                    {role.summary[uiLang]}
-                  </p>
-                </button>
-              );
-            })}
-
-            <div
-              aria-disabled="true"
-              className="text-left px-5 py-4 rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.01] select-none"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-mono tracking-[0.14em] text-zinc-500">
-                  MORE ROLES
-                </span>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-white/[0.09] text-[#D8CBB2]/75">
-                  {t.comingSoonBadge}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-500 font-light mt-2.5 leading-relaxed">
-                {t.comingSoonSub}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="space-y-2.5">
-            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500 block">
-              {t.levelLabel}
-            </span>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={isCallActive}
-                onClick={() => {
-                  setSelectedLevel("bpo_to_b2b");
-                  resetSessionState();
-                }}
-                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                  selectedLevel === "bpo_to_b2b"
-                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
-                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
-                } disabled:opacity-40`}
-              >
-                <span className="text-xs font-medium text-white block">
-                  {t.levelBpoToB2b}
-                </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
-                  {t.levelBpoToB2bSub}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isCallActive}
-                onClick={() => {
-                  setSelectedLevel("role_specific");
-                  resetSessionState();
-                }}
-                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                  selectedLevel === "role_specific"
-                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
-                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
-                } disabled:opacity-40`}
-              >
-                <span className="text-xs font-medium text-white block">
-                  {t.levelRoleSpecific}
-                </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
-                  {t.levelRoleSpecificSub}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500 block">
-              {t.modeLabel}
-            </span>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={isCallActive}
-                onClick={() => {
-                  setSelectedMode("interview");
-                  resetSessionState();
-                }}
-                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                  selectedMode === "interview"
-                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
-                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
-                } disabled:opacity-40`}
-              >
-                <span className="text-xs font-medium text-white block">
-                  {t.modeInterview}
-                </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
-                  {t.modeInterviewSub}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isCallActive}
-                onClick={() => {
-                  setSelectedMode("mock_call");
-                  resetSessionState();
-                }}
-                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                  selectedMode === "mock_call"
-                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
-                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
-                } disabled:opacity-40`}
-              >
-                <span className="text-xs font-medium text-white block">
-                  {t.modeMockCall}
-                </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
-                  {t.modeMockCallSub}
-                </span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-xl p-6 md:p-8 space-y-6 shadow-[0_28px_80px_-34px_rgba(0,0,0,0.9)]">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-5">
+        {/* Menus desplegables: visibles solo fuera de la llamada para no incomodar */}
+        {!isCallActive && (
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="space-y-1.5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8CBB2]/75">
+              <label
+                htmlFor="role-select"
+                className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-500 block"
+              >
+                {t.roleSelectLabel}
+              </label>
+              <select
+                id="role-select"
+                value={selectedRole}
+                onChange={(e) => {
+                  setSelectedRole(e.target.value as RoleId);
+                  resetSessionState();
+                }}
+                className="w-full h-11 rounded-2xl border border-white/[0.09] bg-[#0D0E12] px-3.5 text-xs text-white outline-none focus:border-[#EAE3D2]/50 transition cursor-pointer"
+              >
+                {ROLE_TRACKS.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.code} — {role.name[uiLang]}
+                  </option>
+                ))}
+                <option value="" disabled>
+                  {t.comingSoonOption}
+                </option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="level-select"
+                className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-500 block"
+              >
+                {t.levelSelectLabel}
+              </label>
+              <select
+                id="level-select"
+                value={selectedLevel}
+                onChange={(e) => {
+                  setSelectedLevel(e.target.value as LevelId);
+                  resetSessionState();
+                }}
+                className="w-full h-11 rounded-2xl border border-white/[0.09] bg-[#0D0E12] px-3.5 text-xs text-white outline-none focus:border-[#EAE3D2]/50 transition cursor-pointer"
+              >
+                <option value="bpo_to_b2b">{t.levelBpoToB2b}</option>
+                <option value="role_specific">{t.levelRoleSpecific}</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="mode-select"
+                className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-500 block"
+              >
+                {t.modeSelectLabel}
+              </label>
+              <select
+                id="mode-select"
+                value={selectedMode}
+                onChange={(e) => {
+                  setSelectedMode(e.target.value as ModeId);
+                  resetSessionState();
+                }}
+                className="w-full h-11 rounded-2xl border border-white/[0.09] bg-[#0D0E12] px-3.5 text-xs text-white outline-none focus:border-[#EAE3D2]/50 transition cursor-pointer"
+              >
+                <option value="interview">{t.modeInterview}</option>
+                <option value="mock_call">{t.modeMockCall}</option>
+              </select>
+            </div>
+          </section>
+        )}
+
+        {/* Cabina de conversacion y coaching */}
+        <section className="rounded-3xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-xl p-6 md:p-7 space-y-5 shadow-[0_28px_80px_-34px_rgba(0,0,0,0.9)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
+            <div className="space-y-1">
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#D8CBB2]/75">
                 {currentRole.code} · {levelBadge} · {currentSession.counterpartRole}
               </p>
-              <h2 className="text-lg md:text-xl font-normal tracking-[-0.01em] text-white">
+              <h2 className="text-base md:text-lg font-normal text-white">
                 {currentSession.title[uiLang]}
               </h2>
-              <p className="text-xs md:text-sm text-zinc-400 font-light leading-relaxed">
-                {currentSession.description[uiLang]}
-              </p>
+              {!isCallActive && (
+                <p className="text-xs text-zinc-400 font-light leading-relaxed">
+                  {currentSession.description[uiLang]}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2.5 text-xs font-mono tabular-nums rounded-full border border-white/[0.08] bg-black/45 px-3.5 py-1.5">
@@ -1397,21 +1329,22 @@ export default function VoiceTrainerHome() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.06] bg-black/50 px-4 py-3 flex items-center justify-between gap-4">
+          {/* Barra acustica discreta */}
+          <div className="rounded-2xl border border-white/[0.06] bg-black/50 px-4 py-2.5 flex items-center justify-between gap-4">
             <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-500 shrink-0">
               US · EN
             </span>
 
             <div
               aria-hidden="true"
-              className="flex items-center justify-center gap-[3px] h-7 flex-1 max-w-md"
+              className="flex items-center justify-center gap-[3px] h-6 flex-1 max-w-md"
             >
               {WAVE_BAR_HEIGHTS.map((baseHeight, index) => {
                 const activeScale =
                   isRecording || isAiThinking ? 1 : isCallActive ? 0.62 : 0.22;
                 const heightPx = Math.max(
                   3,
-                  Math.round(baseHeight * 0.25 * activeScale)
+                  Math.round(baseHeight * 0.22 * activeScale)
                 );
                 return (
                   <span
@@ -1439,8 +1372,9 @@ export default function VoiceTrainerHome() {
             </span>
           </div>
 
+          {/* Apertura antes de iniciar o transcripcion enfocada durante la llamada */}
           {!isCallActive && messages.length === 0 ? (
-            <div className="rounded-2xl border border-white/[0.06] bg-black/45 p-5 md:p-6 space-y-2">
+            <div className="rounded-2xl border border-white/[0.06] bg-black/45 p-5 space-y-1.5">
               <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
                 {currentSession.counterpartRole}
               </p>
@@ -1449,12 +1383,12 @@ export default function VoiceTrainerHome() {
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">
                   {t.transcriptTitle}
                 </span>
-                {isCallActive && activeHint && (
+                {isCallActive && activeHint && !interviewWrapped && (
                   <button
                     type="button"
                     onClick={() => setShowHint((prev) => !prev)}
@@ -1465,8 +1399,8 @@ export default function VoiceTrainerHome() {
                 )}
               </div>
 
-              {isCallActive && showHint && activeHint && (
-                <div className="rounded-2xl border border-[#EAE3D2]/20 bg-[#EAE3D2]/[0.03] p-4 text-xs space-y-1.5 transition-all duration-300">
+              {isCallActive && showHint && activeHint && !interviewWrapped && (
+                <div className="rounded-2xl border border-[#EAE3D2]/20 bg-[#EAE3D2]/[0.03] p-4 text-xs space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-zinc-500">
                       {t.hintTechniqueLabel}
@@ -1486,7 +1420,7 @@ export default function VoiceTrainerHome() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-white/[0.06] bg-black/50 p-4 md:p-5 max-h-72 overflow-y-auto space-y-4">
+              <div className="rounded-2xl border border-white/[0.06] bg-black/50 p-4 md:p-5 max-h-80 overflow-y-auto space-y-4">
                 {messages.map((msg, idx) => (
                   <div
                     key={idx}
@@ -1505,9 +1439,9 @@ export default function VoiceTrainerHome() {
                       </span>
                     </div>
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed transition-all duration-300 ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                         msg.sender === "user"
-                          ? "bg-[#EAE3D2] text-[#070709] font-normal shadow-sm"
+                          ? "bg-[#EAE3D2] text-[#070709] font-normal"
                           : "bg-white/[0.04] text-zinc-200 border border-white/[0.07] font-light"
                       }`}
                     >
@@ -1526,64 +1460,70 @@ export default function VoiceTrainerHome() {
 
               {isCallActive && (
                 <div className="space-y-2 pt-1">
-                  <form onSubmit={handleSendMessage} className="flex items-center gap-2.5">
-                    {speechSupported && (
+                  {interviewWrapped ? (
+                    <div className="rounded-2xl border border-[#EAE3D2]/25 bg-[#EAE3D2]/[0.04] px-4 py-3 text-xs font-mono text-[#EAE3D2]">
+                      {t.interviewWrappedBadge}
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSendMessage} className="flex items-center gap-2.5">
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={toggleRecording}
+                          disabled={isAiThinking}
+                          aria-label={isRecording ? t.micAriaStop : t.micAriaStart}
+                          title={isRecording ? t.micAriaStop : t.micAriaStart}
+                          className={`h-11 w-11 rounded-2xl border transition-all duration-300 flex items-center justify-center shrink-0 cursor-pointer ${
+                            isRecording
+                              ? "border-[#EAE3D2] bg-[#EAE3D2] text-[#070709] shadow-[0_0_24px_rgba(234,227,210,0.34)]"
+                              : "border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:border-[#EAE3D2]/45 hover:text-white"
+                          } disabled:opacity-35`}
+                        >
+                          {isRecording ? (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              className="w-4 h-4"
+                            >
+                              <rect x="6" y="6" width="12" height="12" rx="2" />
+                            </svg>
+                          ) : (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="w-4 h-4"
+                            >
+                              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                              <line x1="12" y1="19" x2="12" y2="22" />
+                            </svg>
+                          )}
+                        </button>
+                      )}
+
+                      <input
+                        type="text"
+                        value={userInput}
+                        onChange={(e) => setUserInput(e.target.value)}
+                        placeholder={t.inputPlaceholder}
+                        className="flex-1 h-11 rounded-2xl border border-white/[0.09] bg-black/60 px-4 text-sm text-white placeholder-zinc-600 outline-none focus:border-[#EAE3D2]/45 transition-all duration-300"
+                      />
+
                       <button
-                        type="button"
-                        onClick={toggleRecording}
-                        disabled={isAiThinking}
-                        aria-label={isRecording ? t.micAriaStop : t.micAriaStart}
-                        title={isRecording ? t.micAriaStop : t.micAriaStart}
-                        className={`h-11 w-11 rounded-2xl border transition-all duration-300 flex items-center justify-center shrink-0 cursor-pointer ${
-                          isRecording
-                            ? "border-[#EAE3D2] bg-[#EAE3D2] text-[#070709] shadow-[0_0_24px_rgba(234,227,210,0.34)]"
-                            : "border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:border-[#EAE3D2]/45 hover:text-white"
-                        } disabled:opacity-35`}
+                        type="submit"
+                        disabled={!userInput.trim() || isAiThinking}
+                        className="h-11 px-5 rounded-2xl bg-[#EAE3D2] text-[#070709] text-xs font-mono uppercase tracking-wider font-medium hover:bg-white transition-all duration-300 disabled:opacity-30 shrink-0 cursor-pointer"
                       >
-                        {isRecording ? (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="w-4 h-4"
-                          >
-                            <rect x="6" y="6" width="12" height="12" rx="2" />
-                          </svg>
-                        ) : (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="w-4 h-4"
-                          >
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                            <line x1="12" y1="19" x2="12" y2="22" />
-                          </svg>
-                        )}
+                        {t.sendBtn}
                       </button>
-                    )}
-
-                    <input
-                      type="text"
-                      value={userInput}
-                      onChange={(e) => setUserInput(e.target.value)}
-                      placeholder={t.inputPlaceholder}
-                      className="flex-1 h-11 rounded-2xl border border-white/[0.09] bg-black/60 px-4 text-sm text-white placeholder-zinc-600 outline-none focus:border-[#EAE3D2]/45 transition-all duration-300"
-                    />
-
-                    <button
-                      type="submit"
-                      disabled={!userInput.trim() || isAiThinking}
-                      className="h-11 px-5 rounded-2xl bg-[#EAE3D2] text-[#070709] text-xs font-mono uppercase tracking-wider font-medium hover:bg-white transition-all duration-300 disabled:opacity-30 shrink-0 cursor-pointer"
-                    >
-                      {t.sendBtn}
-                    </button>
-                  </form>
+                    </form>
+                  )}
 
                   {isRecording && (
                     <p className="text-[11px] font-mono text-[#D8CBB2]/85">
@@ -1601,8 +1541,9 @@ export default function VoiceTrainerHome() {
             </div>
           )}
 
+          {/* Feedback post-sesion */}
           {showSummary && (
-            <div className="rounded-2xl border border-white/[0.08] bg-black/55 p-6 space-y-6 transition-all duration-300">
+            <div className="rounded-2xl border border-white/[0.08] bg-black/55 p-6 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3.5">
                 <h3 className="text-xs font-mono uppercase tracking-[0.22em] text-[#EAE3D2]">
                   {t.feedbackTitle}
@@ -1659,7 +1600,7 @@ export default function VoiceTrainerHome() {
                     </div>
                   ) : coachingReport ? (
                     <div className="space-y-5">
-                      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 md:p-5 space-y-1.5">
+                      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-1.5">
                         <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#D8CBB2]/80">
                           {t.overallDiagnosisTitle}
                         </p>
@@ -1720,6 +1661,7 @@ export default function VoiceTrainerHome() {
             </div>
           )}
 
+          {/* Boton principal */}
           <div className="flex items-center justify-end pt-1">
             {!isCallActive ? (
               <button
@@ -1733,7 +1675,11 @@ export default function VoiceTrainerHome() {
               <button
                 type="button"
                 onClick={handleEndSession}
-                className="px-7 py-2.5 rounded-full border border-white/[0.14] bg-white/[0.04] text-white text-xs font-mono uppercase tracking-[0.18em] hover:border-[#EAE3D2]/50 hover:bg-white/[0.08] transition-all duration-300 cursor-pointer"
+                className={`px-7 py-2.5 rounded-full text-xs font-mono uppercase tracking-[0.18em] transition-all duration-300 cursor-pointer ${
+                  interviewWrapped
+                    ? "bg-[#EAE3D2] text-[#070709] font-medium hover:bg-white shadow-[0_8px_24px_-8px_rgba(234,227,210,0.4)]"
+                    : "border border-white/[0.14] bg-white/[0.04] text-white hover:border-[#EAE3D2]/50 hover:bg-white/[0.08]"
+                }`}
               >
                 {t.endSession}
               </button>
@@ -1741,48 +1687,51 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        <section className="border-t border-white/[0.07] pt-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500">
-              {t.historyTitle}
-            </h3>
-            {history.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearHistory}
-                className="text-[11px] font-mono text-zinc-500 hover:text-white transition cursor-pointer"
-              >
-                {t.clearHistory}
-              </button>
-            )}
-          </div>
-
-          {history.length === 0 ? (
-            <p className="text-xs text-zinc-500 font-light">{t.historyEmpty}</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {history.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 text-xs space-y-1 transition-all duration-300 hover:border-white/[0.14]"
+        {/* Historial visible solo fuera de la llamada */}
+        {!isCallActive && (
+          <section className="border-t border-white/[0.07] pt-7 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500">
+                {t.historyTitle}
+              </h3>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  className="text-[11px] font-mono text-zinc-500 hover:text-white transition cursor-pointer"
                 >
-                  <div className="flex items-center justify-between font-mono tabular-nums">
-                    <span className="text-white">
-                      {rec.roleCode} · {rec.mode.toUpperCase()}
-                    </span>
-                    <span className="text-[#EAE3D2]">{rec.score}/100</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-500 font-light">
-                    {rec.levelLabel}
-                  </p>
-                  <p className="text-[10px] font-mono tabular-nums text-zinc-600 pt-0.5">
-                    {rec.turns} turns · {rec.duration} · {rec.createdAt}
-                  </p>
-                </div>
-              ))}
+                  {t.clearHistory}
+                </button>
+              )}
             </div>
-          )}
-        </section>
+
+            {history.length === 0 ? (
+              <p className="text-xs text-zinc-500 font-light">{t.historyEmpty}</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {history.map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 text-xs space-y-1 transition-all duration-300 hover:border-white/[0.14]"
+                  >
+                    <div className="flex items-center justify-between font-mono tabular-nums">
+                      <span className="text-white">
+                        {rec.roleCode} · {rec.mode.toUpperCase()}
+                      </span>
+                      <span className="text-[#EAE3D2]">{rec.score}/100</span>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 font-light">
+                      {rec.levelLabel}
+                    </p>
+                    <p className="text-[10px] font-mono tabular-nums text-zinc-600 pt-0.5">
+                      {rec.turns} turns · {rec.duration} · {rec.createdAt}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

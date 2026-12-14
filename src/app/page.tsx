@@ -93,8 +93,8 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 const STORAGE_KEY = "bdr_csm_voice_trainer_history_v1";
 
 const WAVE_BAR_HEIGHTS = [
-  28, 52, 76, 44, 88, 64, 38, 92, 58, 74, 42, 84, 60, 34, 78, 54, 86, 46, 70, 36,
-  68, 48, 80, 32,
+  22, 44, 68, 38, 82, 56, 32, 88, 50, 66, 36, 78, 54, 28, 72, 46, 80, 40, 62, 30,
+  60, 42, 74, 26,
 ];
 
 const ROLE_TRACKS: RoleTrack[] = [
@@ -106,7 +106,7 @@ const ROLE_TRACKS: RoleTrack[] = [
       en: "Business Development Representative",
     },
     summary: {
-      es: "Prospección outbound, calificación de leads y manejo de objeciones comerciales en mercado US.",
+      es: "Prospeccion outbound, calificacion de leads y manejo de objeciones comerciales en mercado US.",
       en: "Outbound prospecting, lead qualification, and commercial objection handling for the US market.",
     },
     levels: {
@@ -117,7 +117,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · BDR Interview",
           },
           description: {
-            es: "Cómo traducir experiencia en BPO, métricas y manejo de objeciones hacia prospección B2B en EE. UU.",
+            es: "Como traducir experiencia en BPO, metricas y manejo de objeciones hacia prospeccion B2B en EE. UU.",
             en: "Translating BPO background, metrics, and objection handling into US B2B outbound prospecting.",
           },
           counterpartRole: "Sales Manager · US B2B Team",
@@ -136,29 +136,29 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Bridge BPO call stamina and objection handling to B2B pain discovery.",
               },
               guidingQuestion: {
-                es: "¿Qué hábito de tu etapa BPO ya dominas y cómo lo enfocas en generar conversaciones B2B?",
+                es: "¿Que habito de tu etapa BPO ya dominas y como lo enfocas en generar conversaciones B2B?",
                 en: "Which BPO habit do you already own, and how do you angle it toward B2B conversations?",
               },
             },
             {
               techniqueName: "Peer-to-Peer Reframing",
               objective: {
-                es: "Mostrar naturalidad consultiva en lugar de tono de guion rígido.",
+                es: "Mostrar naturalidad consultiva en lugar de tono de guion rigido.",
                 en: "Show conversational peer composure instead of a rigid call script.",
               },
               guidingQuestion: {
-                es: "¿Cómo hablas como par de negocio en vez de recitar un discurso memorizado?",
+                es: "¿Como hablas como par de negocio en vez de recitar un discurso memorizado?",
                 en: "How do you speak as a business peer rather than reciting a memorized pitch?",
               },
             },
             {
               techniqueName: "Cadence & Next-Step Ownership",
               objective: {
-                es: "Demostrar constancia diaria y cierre claro hacia una conversación de valor.",
+                es: "Demostrar constancia diaria y cierre claro hacia una conversacion de valor.",
                 en: "Show daily discipline and clear ownership of next steps.",
               },
               guidingQuestion: {
-                es: "¿Cómo organizas tu rutina diaria y qué siguiente paso propones al cerrar?",
+                es: "¿Como organizas tu rutina diaria y que siguiente paso propones al cerrar?",
                 en: "How do you structure daily execution and propose a clear next step?",
               },
             },
@@ -192,7 +192,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · BDR Mock Call",
           },
           description: {
-            es: "Llamada en frío B2B evitando tono de call center tradicional y enfocándote en relevancia de negocio.",
+            es: "Llamada en frio B2B evitando tono de call center tradicional y enfocandote en relevancia de negocio.",
             en: "B2B cold call avoiding a traditional call-center tone and focusing on business relevance.",
           },
           counterpartRole: "Operations Director · US Mid-Market",
@@ -211,29 +211,29 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Lower defensiveness immediately and ask for brief permission with B2B context.",
               },
               guidingQuestion: {
-                es: "¿Cómo validas su franqueza y pides permiso corto sin sonar a call center tradicional?",
+                es: "¿Como validas su franqueza y pides permiso corto sin sonar a call center tradicional?",
                 en: "How do you acknowledge their candor and earn brief permission without sounding scripted?",
               },
             },
             {
               techniqueName: "Contrast & Hypothesis Question",
               objective: {
-                es: "Retar con respeto el 'estamos bien así' planteando una hipótesis de mejora.",
+                es: "Retar con respeto el 'estamos bien asi' planteando una hipotesis de mejora.",
                 en: "Gently challenge 'status quo' with a hypothesis around operational friction.",
               },
               guidingQuestion: {
-                es: "¿Qué fricción oculta suele aparecer en equipos que creen tenerlo resuelto?",
+                es: "¿Que friccion oculta suele aparecer en equipos que creen tenerlo resuelto?",
                 en: "What hidden friction often shows up for teams that feel set with their current setup?",
               },
             },
             {
               techniqueName: "Low-Friction Micro-Commitment",
               objective: {
-                es: "Concretar un espacio breve y claro sin presionar de más.",
+                es: "Concretar un espacio breve y claro sin presionar de mas.",
                 en: "Lock in a low-friction, time-bound next step.",
               },
               guidingQuestion: {
-                es: "¿Cómo defines la duración, el propósito y el cierre de esa reunión breve?",
+                es: "¿Como defines la duracion, el proposito y el cierre de esa reunion breve?",
                 en: "How do you frame the time, agenda, and next step cleanly?",
               },
             },
@@ -260,7 +260,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · Advanced BDR Interview",
           },
           description: {
-            es: "Secuencias multicanal, calificación BANT/MEDDIC, desbloqueo de VPs y ejecución de cuota.",
+            es: "Secuencias multicanal, calificacion BANT/MEDDIC, desbloqueo de VPs y ejecucion de cuota.",
             en: "Multi-channel sequences, qualification frameworks, unlocking VPs, and quota execution.",
           },
           counterpartRole: "VP of Sales · US Tech Company",
@@ -279,7 +279,7 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Show commercial rigor on sequences and calm handling of executive brush-offs.",
               },
               guidingQuestion: {
-                es: "¿Cómo combinas señales de negocio, multicanal y calma al recibir un 'no' rápido?",
+                es: "¿Como combinas senales de negocio, multicanal y calma al recibir un 'no' rapido?",
                 en: "How do you pair trigger signals, multi-touch outreach, and composure on a brush-off?",
               },
             },
@@ -290,18 +290,18 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Avoid arguing over incumbents; pivot with curiosity into gaps.",
               },
               guidingQuestion: {
-                es: "¿Qué pregunta abre conversación sin chocar de frente con su proveedor actual?",
+                es: "¿Que pregunta abre conversacion sin chocar de frente con su proveedor actual?",
                 en: "What question opens dialogue without clashing head-on with their incumbent?",
               },
             },
             {
               techniqueName: "Funnel Diagnosis & Iteration",
               objective: {
-                es: "Hablar con precisión de conversión, cuellos de botella y ajuste de hábitos.",
+                es: "Hablar con precision de conversion, cuellos de botella y ajuste de habitos.",
                 en: "Speak clearly about conversion bottlenecks and disciplined iteration.",
               },
               guidingQuestion: {
-                es: "¿Qué métrica ajustaste y qué cambió en tu tasa de reuniones o cuota?",
+                es: "¿Que metrica ajustaste y que cambio en tu tasa de reuniones o cuota?",
                 en: "Which conversion lever did you adjust, and what shifted in your pipeline?",
               },
             },
@@ -335,7 +335,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · BDR Mock Call (Cold / Discovery)",
           },
           description: {
-            es: "Llamada en frío con prospecto US ocupado: gana 30 segundos, detecta dolor y agenda reunión.",
+            es: "Llamada en frio con prospecto US ocupado: gana 30 segundos, detecta dolor y agenda reunion.",
             en: "Cold call with a busy US prospect: earn 30 seconds, uncover pain, and book a meeting.",
           },
           counterpartRole: "Director of Operations · US Prospect",
@@ -354,7 +354,7 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Respect their calendar and deliver relevant business context fast.",
               },
               guidingQuestion: {
-                es: "¿Cómo dices quién eres, por qué llamas y qué problema operativo atacas en 2 frases?",
+                es: "¿Como dices quien eres, por que llamas y que problema operativo atacas en 2 frases?",
                 en: "How do you state who you are, why you called, and the operational pain in two sentences?",
               },
             },
@@ -365,18 +365,18 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Probe operational impact before listing product features.",
               },
               guidingQuestion: {
-                es: "¿Qué pregunta corta te ayuda a confirmar si el problema duele de verdad?",
+                es: "¿Que pregunta corta te ayuda a confirmar si el problema duele de verdad?",
                 en: "What sharp question confirms whether the bottleneck truly costs them time or money?",
               },
             },
             {
               techniqueName: "Clear Calendar Close",
               objective: {
-                es: "Confirmar día, hora corta y objetivo concreto de la llamada siguiente.",
+                es: "Confirmar dia, hora corta y objetivo concreto de la llamada siguiente.",
                 en: "Confirm a short slot, clear agenda, and concrete next step.",
               },
               guidingQuestion: {
-                es: "¿Cómo cierras para que la invitación de calendario tenga propósito claro?",
+                es: "¿Como cierras para que la invitacion de calendario tenga proposito claro?",
                 en: "How do you lock the meeting so both sides know the exact goal?",
               },
             },
@@ -407,7 +407,7 @@ const ROLE_TRACKS: RoleTrack[] = [
       en: "Customer Success Manager",
     },
     summary: {
-      es: "Retención de cuentas, QBRs, adopción de producto y prevención de churn con clientes US.",
+      es: "Retencion de cuentas, QBRs, adopcion de producto y prevencion de churn con clientes US.",
       en: "Account retention, QBRs, product adoption, and churn prevention with US clients.",
     },
     levels: {
@@ -418,7 +418,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · CSM Interview",
           },
           description: {
-            es: "Cómo pasar de resolución reactiva o retención en BPO a gestión proactiva de cuentas B2B.",
+            es: "Como pasar de resolucion reactiva o retencion en BPO a gestion proactiva de cuentas B2B.",
             en: "Transitioning from reactive support or BPO retention into proactive B2B account management.",
           },
           counterpartRole: "Director of Customer Success · US B2B",
@@ -433,11 +433,11 @@ const ROLE_TRACKS: RoleTrack[] = [
             {
               techniqueName: "Reactive-to-Proactive Shift",
               objective: {
-                es: "Valorar tu agilidad resolutiva y sumarle anticipación, adopción y ROI.",
+                es: "Valorar tu agilidad resolutiva y sumarle anticipacion, adopcion y ROI.",
                 en: "Pair fast issue resolution with proactive adoption and ROI tracking.",
               },
               guidingQuestion: {
-                es: "¿Cómo pasas de apagar incendios a prevenir problemas antes de que ocurran?",
+                es: "¿Como pasas de apagar incendios a prevenir problemas antes de que ocurran?",
                 en: "How do you move from fixing tickets to spotting risk and driving value early?",
               },
             },
@@ -448,7 +448,7 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Connect day-to-day usage to metrics leadership cares about.",
               },
               guidingQuestion: {
-                es: "¿Qué información o reunión preparas para que el sponsor vea retorno real?",
+                es: "¿Que informacion o reunion preparas para que el sponsor vea retorno real?",
                 en: "How do you align daily team wins with executive ROI?",
               },
             },
@@ -459,7 +459,7 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Address immediate needs while elevating into strategic planning.",
               },
               guidingQuestion: {
-                es: "¿Cómo reencuadras una petición operativa hacia metas de negocio y plan?",
+                es: "¿Como reencuadras una peticion operativa hacia metas de negocio y plan?",
                 en: "How do you reframe a support request around business goals and a plan?",
               },
             },
@@ -485,7 +485,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "BPO -> B2B · CSM Mock Call",
           },
           description: {
-            es: "Llamada con cliente B2B en EE. UU. que ve el servicio como soporte básico y duda de su valor.",
+            es: "Llamada con cliente B2B en EE. UU. que ve el servicio como soporte basico y duda de su valor.",
             en: "Call with a US B2B client viewing the relationship as basic support and questioning value.",
           },
           counterpartRole: "Account Lead · US Mid-Market Client",
@@ -500,11 +500,11 @@ const ROLE_TRACKS: RoleTrack[] = [
             {
               techniqueName: "Validate Without Defensiveness",
               objective: {
-                es: "Aceptar su percepción sin justificarte a la defensiva y abrir espacio a metas de negocio.",
+                es: "Aceptar su percepcion sin justificarte a la defensiva y abrir espacio a metas de negocio.",
                 en: "Validate their perspective calmly and pivot toward business outcomes.",
               },
               guidingQuestion: {
-                es: "¿Cómo reconoces su percepción y preguntas qué resultado esperan este trimestre?",
+                es: "¿Como reconoces su percepcion y preguntas que resultado esperan este trimestre?",
                 en: "How do you validate their view and ask what outcomes matter most this quarter?",
               },
             },
@@ -515,18 +515,18 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Tie product workflows directly to a concrete quarterly target.",
               },
               guidingQuestion: {
-                es: "¿Qué flujo concreto activarías primero para que vean un resultado rápido?",
+                es: "¿Que flujo concreto activarias primero para que vean un resultado rapido?",
                 en: "Which workflow would you prioritize first to show fast, tangible value?",
               },
             },
             {
               techniqueName: "Mutual Action & Check-In",
               objective: {
-                es: "Dejar acordado el plan, el resumen escrito y la próxima revisión.",
+                es: "Dejar acordado el plan, el resumen escrito y la proxima revision.",
                 en: "Confirm the action items, written recap, and follow-up check-in.",
               },
               guidingQuestion: {
-                es: "¿Qué acordaste enviar y cuándo revisan el avance juntos?",
+                es: "¿Que acordaste enviar y cuando revisan el avance juntos?",
                 en: "What recap do you commit to sending, and when do you review progress?",
               },
             },
@@ -545,7 +545,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · Advanced CSM Interview",
           },
           description: {
-            es: "Cuentas en riesgo, multithreading con stakeholders, expansión y playbooks de renovación.",
+            es: "Cuentas en riesgo, multithreading con stakeholders, expansion y playbooks de renovacion.",
             en: "At-risk accounts, stakeholder multithreading, expansion, and renewal playbooks.",
           },
           counterpartRole: "Head of Customer Success · US SaaS",
@@ -560,22 +560,22 @@ const ROLE_TRACKS: RoleTrack[] = [
             {
               techniqueName: "Risk Diagnosis -> Success Plan -> ROI",
               objective: {
-                es: "Mostrar diagnóstico de raíz, plan de adopción y cierre con impacto en retención.",
+                es: "Mostrar diagnostico de raiz, plan de adopcion y cierre con impacto en retencion.",
                 en: "Show root-cause diagnosis, adoption plan, and retention impact.",
               },
               guidingQuestion: {
-                es: "¿Cómo identificas dónde se frenó la adopción y qué plan ejecutas con el equipo?",
+                es: "¿Como identificas donde se freno la adopcion y que plan ejecutas con el equipo?",
                 en: "How do you pinpoint adoption friction and align a recovery plan?",
               },
             },
             {
               techniqueName: "Earned Expansion Timing",
               objective: {
-                es: "Proponer expansión solo cuando hay valor comprobado y necesidad real del cliente.",
+                es: "Proponer expansion solo cuando hay valor comprobado y necesidad real del cliente.",
                 en: "Frame expansion around proven value and organic client demand.",
               },
               guidingQuestion: {
-                es: "¿Qué señal de éxito previo valida abrir una conversación de expansión?",
+                es: "¿Que senal de exito previo valida abrir una conversacion de expansion?",
                 en: "What usage or value milestone makes an expansion conversation natural?",
               },
             },
@@ -586,7 +586,7 @@ const ROLE_TRACKS: RoleTrack[] = [
                 en: "Engage secondary champions and execute a structured escalation.",
               },
               guidingQuestion: {
-                es: "¿A quién involucras y qué paso das cuando el sponsor deja de responder?",
+                es: "¿A quien involucras y que paso das cuando el sponsor deja de responder?",
                 en: "Who do you engage, and what step do you take when a sponsor goes quiet?",
               },
             },
@@ -612,7 +612,7 @@ const ROLE_TRACKS: RoleTrack[] = [
             en: "Role-Specific · CSM Mock Call (ROI / Renewal)",
           },
           description: {
-            es: "Llamada con cliente US cuestionando el ROI antes de renovar: estabiliza adopción y define plan.",
+            es: "Llamada con cliente US cuestionando el ROI antes de renovar: estabiliza adopcion y define plan.",
             en: "Call with a US client questioning ROI before renewal: stabilize adoption and set a plan.",
           },
           counterpartRole: "Operations Lead · US Enterprise Client",
@@ -627,33 +627,33 @@ const ROLE_TRACKS: RoleTrack[] = [
             {
               techniqueName: "Empathy + Discovery of ROI Gap",
               objective: {
-                es: "Agradecer la transparencia y preguntar qué evidencia necesita su dirección para renovar.",
+                es: "Agradecer la transparencia y preguntar que evidencia necesita su direccion para renovar.",
                 en: "Thank their candor and uncover what proof leadership needs for renewal.",
               },
               guidingQuestion: {
-                es: "¿Cómo validas su franqueza y preguntas qué métrica o resultado falta demostrar?",
+                es: "¿Como validas su franqueza y preguntas que metrica o resultado falta demostrar?",
                 en: "How do you validate their honesty and ask what proof leadership needs?",
               },
             },
             {
               techniqueName: "Fast Enablement Plan",
               objective: {
-                es: "Proponer una acción corta y práctica para destrabar el módulo clave.",
+                es: "Proponer una accion corta y practica para destrabar el modulo clave.",
                 en: "Propose a focused, fast enablement step for the underused module.",
               },
               guidingQuestion: {
-                es: "¿Qué dinámica corta propones para activar a los managers sin quitarles horas?",
+                es: "¿Que dinamica corta propones para activar a los managers sin quitarles horas?",
                 en: "What brief enablement step helps managers adopt the module quickly?",
               },
             },
             {
               techniqueName: "ROI Summary & Calendar Lock",
               objective: {
-                es: "Confirmar entregable para el VP, fechas en agenda y revisión de métricas.",
+                es: "Confirmar entregable para el VP, fechas en agenda y revision de metricas.",
                 en: "Confirm the VP summary, calendar holds, and metric review.",
               },
               guidingQuestion: {
-                es: "¿Cómo cierras el compromiso de fechas y revisión de resultados?",
+                es: "¿Como cierras el compromiso de fechas y revision de resultados?",
                 en: "How do you lock the calendar dates and ROI review clearly?",
               },
             },
@@ -672,21 +672,21 @@ const ROLE_TRACKS: RoleTrack[] = [
 const UI_TEXT = {
   es: {
     brand: "STUDIO DE VOZ B2B",
-    title: "Entrenador de Conversación",
+    title: "Entrenador de Conversacion",
     subtitle:
-      "Interfaz en español o inglés. Contraparte simulada siempre en inglés US.",
+      "Interfaz en espanol o ingles. Contraparte simulada siempre en ingles US.",
     langLabel: "Idioma",
     roleMenuLabel: "Rol",
     comingSoonBadge: "Coming Soon",
-    comingSoonSub: "Más roles B2B en camino",
+    comingSoonSub: "Mas roles B2B en camino",
     levelLabel: "Nivel",
     levelBpoToB2b: "BPO -> B2B",
     levelBpoToB2bSub: "Salto desde BPO o soporte hacia B2B",
     levelRoleSpecific: "Role-Specific",
-    levelRoleSpecificSub: "Práctica enfocada en el rol",
+    levelRoleSpecificSub: "Practica enfocada en el rol",
     modeLabel: "Formato",
     modeInterview: "Interview",
-    modeInterviewSub: "Entrevista con líder US",
+    modeInterviewSub: "Entrevista con lider US",
     modeMockCall: "Mock Call",
     modeMockCallSub: "Llamada simulada US",
     status: "Estado",
@@ -697,35 +697,35 @@ const UI_TEXT = {
     startSession: "Iniciar",
     endSession: "Finalizar y evaluar",
     resetSession: "Reiniciar",
-    transcriptTitle: "Transcripción · US English",
-    inputPlaceholder: "Usa el micrófono o escribe tu respuesta en inglés...",
-    micAriaStart: "Activar micrófono (EN)",
-    micAriaStop: "Detener micrófono",
-    micListeningHint: "Escuchando en inglés US... habla y luego envía.",
-    micErrorHint: "No se pudo capturar audio. Revisa el permiso del micrófono.",
+    transcriptTitle: "Transcripcion · US English",
+    inputPlaceholder: "Usa el microfono o escribe tu respuesta en ingles...",
+    micAriaStart: "Activar microfono (EN)",
+    micAriaStop: "Detener microfono",
+    micListeningHint: "Escuchando en ingles US... habla y luego envia.",
+    micErrorHint: "No se pudo capturar audio. Revisa el permiso del microfono.",
     sendBtn: "Enviar",
-    youLabel: "Tú",
+    youLabel: "Tu",
     aiTyping: "Contraparte US respondiendo...",
     hintToggle: "Ver pista",
     hintHide: "Ocultar pista",
     hintTechniqueLabel: "Marco",
     hintObjectiveLabel: "Objetivo",
-    hintQuestionLabel: "Pregunta guía",
+    hintQuestionLabel: "Pregunta guia",
     feedbackTitle: "Coaching Ejecutivo · BPO -> B2B",
     evaluatingLabel: "Analizando tus respuestas como entrevistador US B2B...",
     scoreLabel: "Puntaje",
     turnsLabel: "Turnos",
     durationLabel: "Tiempo",
     clarityLabel: "Vocabulario",
-    overallDiagnosisTitle: "Diagnóstico general",
+    overallDiagnosisTitle: "Diagnostico general",
     strengthsTitle: "Puntos fuertes",
-    weaknessesTitle: "Puntos débiles y brechas",
+    weaknessesTitle: "Puntos debiles y brechas",
     recommendationsTitle: "Recomendaciones extra",
     modelReplyTitle: "Respuesta calibrada High-Ticket (US English)",
     noTurnsWarning:
-      "Envía al menos 1 o 2 respuestas para generar el análisis de coaching.",
+      "Envia al menos 1 o 2 respuestas para generar el analisis de coaching.",
     historyTitle: "Historial reciente",
-    historyEmpty: "Sin sesiones guardadas todavía.",
+    historyEmpty: "Sin sesiones guardadas todavia.",
     clearHistory: "Borrar",
   },
   en: {
@@ -1146,26 +1146,36 @@ export default function VoiceTrainerHome() {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-zinc-100 px-6 py-12 md:px-12 selection:bg-white selection:text-black">
-      <div className="max-w-3xl mx-auto space-y-12">
-        <header className="flex flex-wrap items-center justify-between gap-6 border-b border-zinc-900 pb-7">
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-500">
-              {t.brand}
-            </p>
-            <h1 className="text-2xl md:text-3xl font-light tracking-tight text-white">
+    <main className="relative min-h-screen bg-[#070709] text-zinc-100 px-6 py-12 md:px-12 md:py-16 selection:bg-[#EAE3D2] selection:text-[#070709] overflow-x-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(234,227,210,0.065),transparent_70%)]"
+      />
+
+      <div className="relative max-w-3xl mx-auto space-y-12">
+        <header className="flex flex-wrap items-center justify-between gap-6 border-b border-white/[0.07] pb-8">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EAE3D2]" />
+              <p className="text-[11px] font-mono uppercase tracking-[0.28em] text-[#D8CBB2]/80">
+                {t.brand}
+              </p>
+            </div>
+            <h1 className="text-2xl md:text-[34px] font-light tracking-[-0.03em] text-white leading-tight">
               {t.title}
             </h1>
-            <p className="text-sm text-zinc-400 font-light">{t.subtitle}</p>
+            <p className="text-sm text-zinc-400 font-light max-w-xl leading-relaxed">
+              {t.subtitle}
+            </p>
           </div>
 
-          <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-950 p-1">
+          <div className="inline-flex items-center rounded-full border border-white/[0.09] bg-white/[0.025] p-1 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setUiLang("es")}
-              className={`px-3.5 py-1 rounded-full text-xs font-mono transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
                 uiLang === "es"
-                  ? "bg-white text-black font-medium"
+                  ? "bg-[#EAE3D2] text-[#070709] font-medium shadow-sm"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -1174,9 +1184,9 @@ export default function VoiceTrainerHome() {
             <button
               type="button"
               onClick={() => setUiLang("en")}
-              className={`px-3.5 py-1 rounded-full text-xs font-mono transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-300 cursor-pointer ${
                 uiLang === "en"
-                  ? "bg-white text-black font-medium"
+                  ? "bg-[#EAE3D2] text-[#070709] font-medium shadow-sm"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -1186,16 +1196,16 @@ export default function VoiceTrainerHome() {
         </header>
 
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500">
               {t.roleMenuLabel}
             </span>
-            <span className="text-xs text-zinc-400 font-light">
+            <span className="text-xs text-zinc-300/90 font-light">
               {currentRole.name[uiLang]}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {ROLE_TRACKS.map((role) => {
               const active = role.id === selectedRole;
               return (
@@ -1207,23 +1217,25 @@ export default function VoiceTrainerHome() {
                     setSelectedRole(role.id);
                     resetSessionState();
                   }}
-                  className={`group text-left px-5 py-4 rounded-xl border transition cursor-pointer ${
+                  className={`group text-left px-5 py-4 rounded-2xl border backdrop-blur-md transition-all duration-300 cursor-pointer ${
                     active
-                      ? "border-white/90 bg-zinc-900/70"
-                      : "border-zinc-900 bg-zinc-950/60 hover:border-zinc-800"
-                  } disabled:opacity-45`}
+                      ? "border-[#EAE3D2]/60 bg-white/[0.05] shadow-[0_14px_34px_-18px_rgba(234,227,210,0.28)]"
+                      : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.16] hover:bg-white/[0.03]"
+                  } disabled:opacity-40`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-mono tracking-wider text-white">
+                    <span className="text-sm font-mono tracking-[0.18em] text-white">
                       {role.code}
                     </span>
                     <span
-                      className={`h-1.5 w-1.5 rounded-full transition ${
-                        active ? "bg-white" : "bg-zinc-800 group-hover:bg-zinc-600"
+                      className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                        active
+                          ? "bg-[#EAE3D2] scale-125"
+                          : "bg-zinc-700 group-hover:bg-zinc-500"
                       }`}
                     />
                   </div>
-                  <p className="text-xs text-zinc-400 font-light mt-2 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-zinc-400 font-light mt-2.5 line-clamp-2 leading-relaxed">
                     {role.summary[uiLang]}
                   </p>
                 </button>
@@ -1232,17 +1244,17 @@ export default function VoiceTrainerHome() {
 
             <div
               aria-disabled="true"
-              className="text-left px-5 py-4 rounded-xl border border-dashed border-zinc-800/80 bg-zinc-950/25 select-none"
+              className="text-left px-5 py-4 rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.01] select-none"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-mono tracking-wider text-zinc-500">
+                <span className="text-sm font-mono tracking-[0.14em] text-zinc-500">
                   MORE ROLES
                 </span>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-zinc-800 text-zinc-400">
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-white/[0.09] text-[#D8CBB2]/75">
                   {t.comingSoonBadge}
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 font-light mt-2 leading-relaxed">
+              <p className="text-xs text-zinc-500 font-light mt-2.5 leading-relaxed">
                 {t.comingSoonSub}
               </p>
             </div>
@@ -1251,7 +1263,7 @@ export default function VoiceTrainerHome() {
 
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2.5">
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500 block">
+            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500 block">
               {t.levelLabel}
             </span>
             <div className="grid grid-cols-2 gap-2.5">
@@ -1262,16 +1274,16 @@ export default function VoiceTrainerHome() {
                   setSelectedLevel("bpo_to_b2b");
                   resetSessionState();
                 }}
-                className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   selectedLevel === "bpo_to_b2b"
-                    ? "border-white/90 bg-zinc-900/70"
-                    : "border-zinc-900 bg-zinc-950/60 hover:border-zinc-800"
-                } disabled:opacity-45`}
+                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
+                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
+                } disabled:opacity-40`}
               >
                 <span className="text-xs font-medium text-white block">
                   {t.levelBpoToB2b}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-0.5">
+                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
                   {t.levelBpoToB2bSub}
                 </span>
               </button>
@@ -1283,16 +1295,16 @@ export default function VoiceTrainerHome() {
                   setSelectedLevel("role_specific");
                   resetSessionState();
                 }}
-                className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   selectedLevel === "role_specific"
-                    ? "border-white/90 bg-zinc-900/70"
-                    : "border-zinc-900 bg-zinc-950/60 hover:border-zinc-800"
-                } disabled:opacity-45`}
+                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
+                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
+                } disabled:opacity-40`}
               >
                 <span className="text-xs font-medium text-white block">
                   {t.levelRoleSpecific}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-0.5">
+                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
                   {t.levelRoleSpecificSub}
                 </span>
               </button>
@@ -1300,7 +1312,7 @@ export default function VoiceTrainerHome() {
           </div>
 
           <div className="space-y-2.5">
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500 block">
+            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500 block">
               {t.modeLabel}
             </span>
             <div className="grid grid-cols-2 gap-2.5">
@@ -1311,16 +1323,16 @@ export default function VoiceTrainerHome() {
                   setSelectedMode("interview");
                   resetSessionState();
                 }}
-                className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   selectedMode === "interview"
-                    ? "border-white/90 bg-zinc-900/70"
-                    : "border-zinc-900 bg-zinc-950/60 hover:border-zinc-800"
-                } disabled:opacity-45`}
+                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
+                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
+                } disabled:opacity-40`}
               >
                 <span className="text-xs font-medium text-white block">
                   {t.modeInterview}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-0.5">
+                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
                   {t.modeInterviewSub}
                 </span>
               </button>
@@ -1332,16 +1344,16 @@ export default function VoiceTrainerHome() {
                   setSelectedMode("mock_call");
                   resetSessionState();
                 }}
-                className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                className={`text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   selectedMode === "mock_call"
-                    ? "border-white/90 bg-zinc-900/70"
-                    : "border-zinc-900 bg-zinc-950/60 hover:border-zinc-800"
-                } disabled:opacity-45`}
+                    ? "border-[#EAE3D2]/60 bg-white/[0.05]"
+                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.15]"
+                } disabled:opacity-40`}
               >
                 <span className="text-xs font-medium text-white block">
                   {t.modeMockCall}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-light block mt-0.5">
+                <span className="text-[11px] text-zinc-400 font-light block mt-1 leading-snug">
                   {t.modeMockCallSub}
                 </span>
               </button>
@@ -1349,31 +1361,31 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-zinc-800/90 bg-zinc-950/80 p-6 md:p-8 space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-900 pb-5">
-            <div className="space-y-1">
-              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+        <section className="rounded-3xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-xl p-6 md:p-8 space-y-6 shadow-[0_28px_80px_-34px_rgba(0,0,0,0.9)]">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-5">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8CBB2]/75">
                 {currentRole.code} · {levelBadge} · {currentSession.counterpartRole}
               </p>
-              <h2 className="text-lg md:text-xl font-normal text-white">
+              <h2 className="text-lg md:text-xl font-normal tracking-[-0.01em] text-white">
                 {currentSession.title[uiLang]}
               </h2>
-              <p className="text-xs md:text-sm text-zinc-400 font-light">
+              <p className="text-xs md:text-sm text-zinc-400 font-light leading-relaxed">
                 {currentSession.description[uiLang]}
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs font-mono">
+            <div className="flex items-center gap-2.5 text-xs font-mono tabular-nums rounded-full border border-white/[0.08] bg-black/45 px-3.5 py-1.5">
               <span
-                className={`h-2 w-2 rounded-full ${
+                className={`h-2 w-2 rounded-full transition-all duration-300 ${
                   isRecording
-                    ? "bg-white animate-ping"
+                    ? "bg-[#EAE3D2] animate-ping"
                     : isCallActive
-                    ? "bg-white animate-pulse"
-                    : "bg-zinc-700"
+                    ? "bg-[#EAE3D2] animate-pulse"
+                    : "bg-zinc-600"
                 }`}
               />
-              <span className="text-zinc-300">
+              <span className="text-zinc-200">
                 {isCallActive
                   ? isRecording
                     ? `${t.listeningSignal} · ${formatTime(seconds)}`
@@ -1385,21 +1397,21 @@ export default function VoiceTrainerHome() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-900 bg-black/80 px-4 py-3 flex items-center justify-between gap-4">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 shrink-0">
+          <div className="rounded-2xl border border-white/[0.06] bg-black/50 px-4 py-3 flex items-center justify-between gap-4">
+            <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-500 shrink-0">
               US · EN
             </span>
 
             <div
               aria-hidden="true"
-              className="flex items-center justify-center gap-1 h-7 flex-1 max-w-md"
+              className="flex items-center justify-center gap-[3px] h-7 flex-1 max-w-md"
             >
               {WAVE_BAR_HEIGHTS.map((baseHeight, index) => {
                 const activeScale =
-                  isRecording || isAiThinking ? 1 : isCallActive ? 0.65 : 0.25;
+                  isRecording || isAiThinking ? 1 : isCallActive ? 0.62 : 0.22;
                 const heightPx = Math.max(
-                  4,
-                  Math.round(baseHeight * 0.26 * activeScale)
+                  3,
+                  Math.round(baseHeight * 0.25 * activeScale)
                 );
                 return (
                   <span
@@ -1409,42 +1421,44 @@ export default function VoiceTrainerHome() {
                       animationDelay: `${(index % 6) * 110}ms`,
                     }}
                     className={`w-[2px] rounded-full transition-all duration-300 ${
-                      isRecording || isAiThinking
+                      isRecording
+                        ? "bg-[#EAE3D2] animate-pulse"
+                        : isAiThinking
                         ? "bg-white animate-pulse"
                         : isCallActive
-                        ? "bg-zinc-300 animate-pulse"
-                        : "bg-zinc-700"
+                        ? "bg-zinc-300/80 animate-pulse"
+                        : "bg-zinc-700/70"
                     }`}
                   />
                 );
               })}
             </div>
 
-            <span className="text-[11px] font-mono text-zinc-500 shrink-0">
+            <span className="text-[11px] font-mono tabular-nums text-zinc-500 shrink-0">
               {formatTime(seconds)}
             </span>
           </div>
 
           {!isCallActive && messages.length === 0 ? (
-            <div className="rounded-xl border border-zinc-900 bg-black/70 p-5 space-y-1.5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+            <div className="rounded-2xl border border-white/[0.06] bg-black/45 p-5 md:p-6 space-y-2">
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
                 {currentSession.counterpartRole}
               </p>
-              <p className="text-sm md:text-base text-zinc-200 font-light leading-relaxed">
+              <p className="text-sm md:text-base text-zinc-100 font-light leading-relaxed">
                 &ldquo;{currentSession.openingLineEn}&rdquo;
               </p>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+                <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">
                   {t.transcriptTitle}
                 </span>
                 {isCallActive && activeHint && (
                   <button
                     type="button"
                     onClick={() => setShowHint((prev) => !prev)}
-                    className="text-xs font-mono text-zinc-400 hover:text-white transition cursor-pointer"
+                    className="text-xs font-mono text-[#D8CBB2]/85 hover:text-[#EAE3D2] transition cursor-pointer"
                   >
                     {showHint ? t.hintHide : t.hintToggle}
                   </button>
@@ -1452,27 +1466,27 @@ export default function VoiceTrainerHome() {
               </div>
 
               {isCallActive && showHint && activeHint && (
-                <div className="rounded-xl border border-zinc-800 bg-black/90 p-4 text-xs space-y-1.5">
+                <div className="rounded-2xl border border-[#EAE3D2]/20 bg-[#EAE3D2]/[0.03] p-4 text-xs space-y-1.5 transition-all duration-300">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-zinc-500">
                       {t.hintTechniqueLabel}
                     </span>
-                    <span className="font-mono text-zinc-200">
+                    <span className="font-mono text-[#EAE3D2]">
                       {activeHint.techniqueName}
                     </span>
                   </div>
-                  <p className="text-zinc-300 font-light">
+                  <p className="text-zinc-200 font-light leading-relaxed">
                     <span className="text-zinc-500">{t.hintObjectiveLabel}: </span>
                     {activeHint.objective[uiLang]}
                   </p>
-                  <p className="text-zinc-400 font-light">
+                  <p className="text-zinc-400 font-light leading-relaxed">
                     <span className="text-zinc-500">{t.hintQuestionLabel}: </span>
                     {activeHint.guidingQuestion[uiLang]}
                   </p>
                 </div>
               )}
 
-              <div className="rounded-xl border border-zinc-900 bg-black/80 p-4 md:p-5 max-h-72 overflow-y-auto space-y-4">
+              <div className="rounded-2xl border border-white/[0.06] bg-black/50 p-4 md:p-5 max-h-72 overflow-y-auto space-y-4">
                 {messages.map((msg, idx) => (
                   <div
                     key={idx}
@@ -1486,15 +1500,15 @@ export default function VoiceTrainerHome() {
                           ? t.youLabel
                           : currentSession.counterpartRole.split("·")[0].trim()}
                       </span>
-                      <span className="text-[10px] font-mono text-zinc-700">
+                      <span className="text-[10px] font-mono tabular-nums text-zinc-600">
                         {msg.timestamp}
                       </span>
                     </div>
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed transition-all duration-300 ${
                         msg.sender === "user"
-                          ? "bg-white text-black font-normal"
-                          : "bg-zinc-900/90 text-zinc-200 border border-zinc-800/80 font-light"
+                          ? "bg-[#EAE3D2] text-[#070709] font-normal shadow-sm"
+                          : "bg-white/[0.04] text-zinc-200 border border-white/[0.07] font-light"
                       }`}
                     >
                       {msg.text}
@@ -1511,8 +1525,8 @@ export default function VoiceTrainerHome() {
               </div>
 
               {isCallActive && (
-                <div className="space-y-2">
-                  <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+                <div className="space-y-2 pt-1">
+                  <form onSubmit={handleSendMessage} className="flex items-center gap-2.5">
                     {speechSupported && (
                       <button
                         type="button"
@@ -1520,10 +1534,10 @@ export default function VoiceTrainerHome() {
                         disabled={isAiThinking}
                         aria-label={isRecording ? t.micAriaStop : t.micAriaStart}
                         title={isRecording ? t.micAriaStop : t.micAriaStart}
-                        className={`h-11 w-11 rounded-xl border transition flex items-center justify-center shrink-0 cursor-pointer ${
+                        className={`h-11 w-11 rounded-2xl border transition-all duration-300 flex items-center justify-center shrink-0 cursor-pointer ${
                           isRecording
-                            ? "border-white bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.25)]"
-                            : "border-zinc-800 bg-zinc-900/90 text-zinc-300 hover:border-zinc-600 hover:text-white"
+                            ? "border-[#EAE3D2] bg-[#EAE3D2] text-[#070709] shadow-[0_0_24px_rgba(234,227,210,0.34)]"
+                            : "border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:border-[#EAE3D2]/45 hover:text-white"
                         } disabled:opacity-35`}
                       >
                         {isRecording ? (
@@ -1559,20 +1573,20 @@ export default function VoiceTrainerHome() {
                       value={userInput}
                       onChange={(e) => setUserInput(e.target.value)}
                       placeholder={t.inputPlaceholder}
-                      className="flex-1 h-11 rounded-xl border border-zinc-800 bg-black px-4 text-sm text-white placeholder-zinc-600 outline-none focus:border-zinc-500 transition"
+                      className="flex-1 h-11 rounded-2xl border border-white/[0.09] bg-black/60 px-4 text-sm text-white placeholder-zinc-600 outline-none focus:border-[#EAE3D2]/45 transition-all duration-300"
                     />
 
                     <button
                       type="submit"
                       disabled={!userInput.trim() || isAiThinking}
-                      className="h-11 px-5 rounded-xl bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition disabled:opacity-35 shrink-0 cursor-pointer"
+                      className="h-11 px-5 rounded-2xl bg-[#EAE3D2] text-[#070709] text-xs font-mono uppercase tracking-wider font-medium hover:bg-white transition-all duration-300 disabled:opacity-30 shrink-0 cursor-pointer"
                     >
                       {t.sendBtn}
                     </button>
                   </form>
 
                   {isRecording && (
-                    <p className="text-[11px] font-mono text-zinc-400">
+                    <p className="text-[11px] font-mono text-[#D8CBB2]/85">
                       {t.micListeningHint}
                     </p>
                   )}
@@ -1588,9 +1602,9 @@ export default function VoiceTrainerHome() {
           )}
 
           {showSummary && (
-            <div className="rounded-2xl border border-zinc-800 bg-black/75 p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-3.5">
-                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-white">
+            <div className="rounded-2xl border border-white/[0.08] bg-black/55 p-6 space-y-6 transition-all duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3.5">
+                <h3 className="text-xs font-mono uppercase tracking-[0.22em] text-[#EAE3D2]">
                   {t.feedbackTitle}
                 </h3>
                 <span className="text-xs font-mono text-zinc-500">
@@ -1604,49 +1618,49 @@ export default function VoiceTrainerHome() {
                 </p>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950 p-3">
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center tabular-nums">
+                    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                         {t.scoreLabel}
                       </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
+                      <span className="text-lg font-mono text-white mt-1 block">
                         {score}/100
                       </span>
                     </div>
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950 p-3">
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                         {t.turnsLabel}
                       </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
+                      <span className="text-lg font-mono text-white mt-1 block">
                         {userResponses.length}
                       </span>
                     </div>
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950 p-3">
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                         {t.durationLabel}
                       </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
+                      <span className="text-lg font-mono text-white mt-1 block">
                         {formatTime(seconds)}
                       </span>
                     </div>
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950 p-3">
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                         {t.clarityLabel}
                       </span>
-                      <span className="text-lg font-mono text-white mt-0.5 block">
+                      <span className="text-lg font-mono text-white mt-1 block">
                         {matchedKeywords.length}/{currentSession.keywords.length}
                       </span>
                     </div>
                   </div>
 
                   {isEvaluating ? (
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-5 text-xs font-mono text-zinc-400 animate-pulse">
+                    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-xs font-mono text-zinc-400 animate-pulse">
                       {t.evaluatingLabel}
                     </div>
                   ) : coachingReport ? (
                     <div className="space-y-5">
-                      <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/90 p-4 space-y-1.5">
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 md:p-5 space-y-1.5">
+                        <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#D8CBB2]/80">
                           {t.overallDiagnosisTitle}
                         </p>
                         <p className="text-xs md:text-sm text-zinc-200 font-light leading-relaxed">
@@ -1655,8 +1669,8 @@ export default function VoiceTrainerHome() {
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
-                          <p className="text-[11px] font-mono uppercase tracking-wider text-emerald-300/90">
+                        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 space-y-2.5">
+                          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-300/85">
                             {t.strengthsTitle}
                           </p>
                           <ul className="space-y-2 text-xs text-zinc-300 font-light leading-relaxed list-disc list-inside">
@@ -1666,8 +1680,8 @@ export default function VoiceTrainerHome() {
                           </ul>
                         </div>
 
-                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
-                          <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300/90">
+                        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 space-y-2.5">
+                          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-amber-200/85">
                             {t.weaknessesTitle}
                           </p>
                           <ul className="space-y-2 text-xs text-zinc-300 font-light leading-relaxed list-disc list-inside">
@@ -1679,8 +1693,8 @@ export default function VoiceTrainerHome() {
                       </div>
 
                       {coachingReport.extraRecommendations.length > 0 && (
-                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
-                          <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
+                        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 space-y-2">
+                          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-300">
                             {t.recommendationsTitle}
                           </p>
                           <ul className="space-y-1.5 text-xs text-zinc-400 font-light leading-relaxed list-disc list-inside">
@@ -1691,11 +1705,11 @@ export default function VoiceTrainerHome() {
                         </div>
                       )}
 
-                      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-1.5">
-                        <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                      <div className="rounded-2xl border border-[#EAE3D2]/20 bg-[#EAE3D2]/[0.03] p-4 space-y-1.5">
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D8CBB2]/75">
                           {t.modelReplyTitle}
                         </p>
-                        <p className="text-xs md:text-sm text-zinc-200 font-light leading-relaxed">
+                        <p className="text-xs md:text-sm text-zinc-100 font-light leading-relaxed">
                           &ldquo;{coachingReport.upgradedExampleEn || currentSession.sampleStrongReplyEn}&rdquo;
                         </p>
                       </div>
@@ -1711,7 +1725,7 @@ export default function VoiceTrainerHome() {
               <button
                 type="button"
                 onClick={handleStartSession}
-                className="px-6 py-2.5 rounded-full bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition cursor-pointer"
+                className="px-7 py-2.5 rounded-full bg-[#EAE3D2] text-[#070709] text-xs font-mono uppercase tracking-[0.18em] font-medium hover:bg-white transition-all duration-300 shadow-[0_8px_24px_-8px_rgba(234,227,210,0.4)] cursor-pointer"
               >
                 {showSummary ? t.resetSession : t.startSession}
               </button>
@@ -1719,7 +1733,7 @@ export default function VoiceTrainerHome() {
               <button
                 type="button"
                 onClick={handleEndSession}
-                className="px-6 py-2.5 rounded-full border border-zinc-700 bg-zinc-900 text-white text-xs font-mono uppercase tracking-wider hover:bg-zinc-800 transition cursor-pointer"
+                className="px-7 py-2.5 rounded-full border border-white/[0.14] bg-white/[0.04] text-white text-xs font-mono uppercase tracking-[0.18em] hover:border-[#EAE3D2]/50 hover:bg-white/[0.08] transition-all duration-300 cursor-pointer"
               >
                 {t.endSession}
               </button>
@@ -1727,9 +1741,9 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        <section className="border-t border-zinc-900 pt-8 space-y-4">
+        <section className="border-t border-white/[0.07] pt-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">
+            <h3 className="text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-500">
               {t.historyTitle}
             </h3>
             {history.length > 0 && (
@@ -1750,18 +1764,18 @@ export default function VoiceTrainerHome() {
               {history.map((rec) => (
                 <div
                   key={rec.id}
-                  className="rounded-xl border border-zinc-900 bg-zinc-950/60 p-3.5 text-xs space-y-1"
+                  className="rounded-2xl border border-white/[0.06] bg-white/[0.015] p-4 text-xs space-y-1 transition-all duration-300 hover:border-white/[0.14]"
                 >
-                  <div className="flex items-center justify-between font-mono">
+                  <div className="flex items-center justify-between font-mono tabular-nums">
                     <span className="text-white">
                       {rec.roleCode} · {rec.mode.toUpperCase()}
                     </span>
-                    <span className="text-zinc-300">{rec.score}/100</span>
+                    <span className="text-[#EAE3D2]">{rec.score}/100</span>
                   </div>
                   <p className="text-[11px] text-zinc-500 font-light">
                     {rec.levelLabel}
                   </p>
-                  <p className="text-[10px] font-mono text-zinc-600 pt-0.5">
+                  <p className="text-[10px] font-mono tabular-nums text-zinc-600 pt-0.5">
                     {rec.turns} turns · {rec.duration} · {rec.createdAt}
                   </p>
                 </div>

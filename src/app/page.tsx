@@ -51,6 +51,36 @@ type SessionRecord = {
   createdAt: string;
 };
 
+type SpeechRecognitionAlternativeLike = {
+  transcript: string;
+};
+
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0: SpeechRecognitionAlternativeLike;
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: SpeechRecognitionResultLike;
+  };
+};
+
+type SpeechRecognitionInstance = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
 const STORAGE_KEY = "bdr_csm_voice_trainer_history_v1";
 
 const WAVE_BAR_HEIGHTS = [
@@ -652,13 +682,18 @@ const UI_TEXT = {
     modeMockCallSub: "Llamada simulada US",
     status: "Estado",
     inCall: "En vivo",
+    listeningSignal: "Escuchando tu voz",
     aiSpeakingSignal: "Respondiendo",
     ready: "Listo",
     startSession: "Iniciar",
     endSession: "Finalizar y evaluar",
     resetSession: "Reiniciar",
     transcriptTitle: "Transcripción · US English",
-    inputPlaceholder: "Escribe tu respuesta en inglés...",
+    inputPlaceholder: "Habla con el micrófono o escribe tu respuesta en inglés...",
+    micStart: "Hablar (EN)",
+    micStop: "Detener",
+    micListeningHint: "Escuchando en inglés US... habla claro y luego envía.",
+    micErrorHint: "No se pudo capturar audio. Revisa el permiso del micrófono.",
     sendBtn: "Enviar",
     youLabel: "Tú",
     aiTyping: "Contraparte US respondiendo...",
@@ -705,13 +740,18 @@ const UI_TEXT = {
     modeMockCallSub: "Simulated live US call",
     status: "Status",
     inCall: "Live",
+    listeningSignal: "Listening to you",
     aiSpeakingSignal: "Responding",
     ready: "Ready",
     startSession: "Start",
     endSession: "End & evaluate",
     resetSession: "Reset",
     transcriptTitle: "Transcript · US English",
-    inputPlaceholder: "Type your reply in English...",
+    inputPlaceholder: "Speak with the mic or type your reply in English...",
+    micStart: "Speak (EN)",
+    micStop: "Stop",
+    micListeningHint: "Listening in US English... speak clearly, then send.",
+    micErrorHint: "Could not capture audio. Check microphone permissions.",
     sendBtn: "Send",
     youLabel: "You",
     aiTyping: "US counterpart responding...",
@@ -754,7 +794,14 @@ export default function VoiceTrainerHome() {
   const [showHint, setShowHint] = useState<boolean>(false);
   const [history, setHistory] = useState<SessionRecord[]>([]);
 
+  // Estados para dictado por micrófono (Web Speech API)
+  const [speechSupported, setSpeechSupported] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+  const [micError, setMicError] = useState<boolean>(false);
+
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const baseTextBeforeSpeechRef = useRef<string>("");
 
   const t = UI_TEXT[uiLang];
   const currentRole =
@@ -777,12 +824,92 @@ export default function VoiceTrainerHome() {
     }
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (SpeechRec) {
+      setSpeechSupported(true);
+    }
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  const stopRecording = () => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // Ignorar si ya estaba detenido
+    }
+    setIsRecording(false);
+  };
+
+  const toggleRecording = () => {
+    if (!speechSupported || !isCallActive || isAiThinking) return;
+
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    setMicError(false);
+    baseTextBeforeSpeechRef.current = userInput.trim();
+
+    const recognition = new SpeechRec();
+    recognition.lang = "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event: SpeechRecognitionEventLike) => {
+      let spokenChunk = "";
+      for (let i = 0; i < event.results.length; i++) {
+        spokenChunk += event.results[i][0].transcript;
+      }
+      const prefix = baseTextBeforeSpeechRef.current;
+      const combined = prefix
+        ? `${prefix} ${spokenChunk.trim()}`
+        : spokenChunk.trim();
+      setUserInput(combined);
+    };
+
+    recognition.onerror = () => {
+      setMicError(true);
+      setIsRecording(false);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setIsRecording(true);
+    } catch {
+      setMicError(true);
+      setIsRecording(false);
+    }
+  };
+
   const resetSessionState = () => {
+    stopRecording();
     setShowSummary(false);
     setMessages([]);
     setSeconds(0);
     setUserInput("");
     setShowHint(false);
+    setMicError(false);
   };
 
   useEffect(() => {
@@ -878,8 +1005,10 @@ export default function VoiceTrainerHome() {
   };
 
   const handleStartSession = () => {
+    stopRecording();
     setShowSummary(false);
     setShowHint(false);
+    setMicError(false);
     setSeconds(0);
     setUserInput("");
     setIsCallActive(true);
@@ -893,6 +1022,7 @@ export default function VoiceTrainerHome() {
   };
 
   const handleEndSession = () => {
+    stopRecording();
     setIsCallActive(false);
     setIsAiThinking(false);
     setShowSummary(true);
@@ -901,6 +1031,9 @@ export default function VoiceTrainerHome() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isRecording) {
+      stopRecording();
+    }
     const trimmed = userInput.trim();
     if (!trimmed || !isCallActive || isAiThinking) return;
 
@@ -1298,12 +1431,18 @@ export default function VoiceTrainerHome() {
             <div className="flex items-center gap-2.5 text-xs font-mono">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isCallActive ? "bg-white animate-pulse" : "bg-zinc-700"
+                  isRecording
+                    ? "bg-white animate-ping"
+                    : isCallActive
+                    ? "bg-white animate-pulse"
+                    : "bg-zinc-700"
                 }`}
               />
               <span className="text-zinc-300">
                 {isCallActive
-                  ? isAiThinking
+                  ? isRecording
+                    ? `${t.listeningSignal} · ${formatTime(seconds)}`
+                    : isAiThinking
                     ? `${t.aiSpeakingSignal} · ${formatTime(seconds)}`
                     : `${t.inCall} · ${formatTime(seconds)}`
                   : t.ready}
@@ -1322,14 +1461,11 @@ export default function VoiceTrainerHome() {
               className="flex items-center justify-center gap-1 h-7 flex-1 max-w-md"
             >
               {WAVE_BAR_HEIGHTS.map((baseHeight, index) => {
-                const activeScale = isAiThinking
-                  ? 1
-                  : isCallActive
-                  ? 0.68
-                  : 0.25;
+                const activeScale =
+                  isRecording || isAiThinking ? 1 : isCallActive ? 0.65 : 0.25;
                 const heightPx = Math.max(
                   4,
-                  Math.round((baseHeight * 0.26) * activeScale)
+                  Math.round(baseHeight * 0.26 * activeScale)
                 );
                 return (
                   <span
@@ -1339,10 +1475,10 @@ export default function VoiceTrainerHome() {
                       animationDelay: `${(index % 6) * 110}ms`,
                     }}
                     className={`w-[2px] rounded-full transition-all duration-300 ${
-                      isAiThinking
+                      isRecording || isAiThinking
                         ? "bg-white animate-pulse"
                         : isCallActive
-                        ? "bg-zinc-200 animate-pulse"
+                        ? "bg-zinc-300 animate-pulse"
                         : "bg-zinc-700"
                     }`}
                   />
@@ -1442,22 +1578,57 @@ export default function VoiceTrainerHome() {
               </div>
 
               {isCallActive && (
-                <form onSubmit={handleSendMessage} className="flex gap-2.5">
-                  <input
-                    type="text"
-                    value={userInput}
-                    onChange={(e) => setUserInput(e.target.value)}
-                    placeholder={t.inputPlaceholder}
-                    className="flex-1 rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-zinc-500 transition"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!userInput.trim() || isAiThinking}
-                    className="px-5 py-3 rounded-xl bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition disabled:opacity-35 cursor-pointer"
-                  >
-                    {t.sendBtn}
-                  </button>
-                </form>
+                <div className="space-y-2">
+                  <form onSubmit={handleSendMessage} className="flex flex-wrap sm:flex-nowrap gap-2">
+                    {speechSupported && (
+                      <button
+                        type="button"
+                        onClick={toggleRecording}
+                        disabled={isAiThinking}
+                        className={`px-4 py-3 rounded-xl border text-xs font-mono uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
+                          isRecording
+                            ? "border-white bg-white text-black font-medium"
+                            : "border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-600"
+                        } disabled:opacity-35`}
+                      >
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            isRecording ? "bg-black animate-ping" : "bg-zinc-400"
+                          }`}
+                        />
+                        {isRecording ? t.micStop : t.micStart}
+                      </button>
+                    )}
+
+                    <input
+                      type="text"
+                      value={userInput}
+                      onChange={(e) => setUserInput(e.target.value)}
+                      placeholder={t.inputPlaceholder}
+                      className="flex-1 rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-zinc-500 transition"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={!userInput.trim() || isAiThinking}
+                      className="px-5 py-3 rounded-xl bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition disabled:opacity-35 shrink-0 cursor-pointer"
+                    >
+                      {t.sendBtn}
+                    </button>
+                  </form>
+
+                  {isRecording && (
+                    <p className="text-[11px] font-mono text-zinc-400">
+                      {t.micListeningHint}
+                    </p>
+                  )}
+
+                  {micError && (
+                    <p className="text-[11px] font-mono text-zinc-500">
+                      {t.micErrorHint}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}

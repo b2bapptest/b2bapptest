@@ -1,26 +1,29 @@
 import { NextResponse } from "next/server";
 
-type Message = {
+type HistoryMessage = {
   sender: "ai" | "user";
   text: string;
-  timestamp: string;
+  timestamp?: string;
 };
 
-type SimulateRequest = {
+type SimulateRequestBody = {
   action?: "chat" | "evaluate";
   uiLang?: "es" | "en";
-  role: "bdr" | "csm";
-  level: "bpo_to_b2b" | "role_specific";
-  mode: "interview" | "mock_call";
+  role?: "bdr" | "csm";
+  level?: "bpo_to_b2b" | "role_specific";
+  mode?: "interview" | "mock_call";
+  niche?: "general" | "freight" | "moving" | "beauty" | "saas";
+  cvContext?: string;
   turnIndex?: number;
   userReply?: string;
-  history: Message[];
+  history?: HistoryMessage[];
   defaultFollowUpEn?: string;
-  counterpartRole: string;
+  isWrapUpTurn?: boolean;
+  counterpartRole?: string;
   scenarioTitle?: string;
 };
 
-type TailoredCoachingReport = {
+type CoachingPayload = {
   overallDiagnosis: string;
   strengths: string[];
   weaknesses: string[];
@@ -29,356 +32,353 @@ type TailoredCoachingReport = {
   source: "openai" | "adaptive_coach";
 };
 
-function buildAdaptiveTurnReply(
-  userReply: string,
-  defaultFollowUpEn: string,
-  mode: "interview" | "mock_call",
-  turnIndex: number
-): string {
-  const words = userReply.trim().split(/\s+/).filter(Boolean).length;
-  if (words < 6 && turnIndex < 3) {
-    const base = defaultFollowUpEn || "How does that impact business outcomes?";
-    const lowered = base.charAt(0).toLowerCase() + base.slice(1);
-    if (mode === "mock_call") {
-      return "That is brief. Give me one concrete example of how that helps my team - " + lowered;
-    }
-    return "Could you unpack that with a specific example? " + base;
+function buildReactiveFallbackReply(params: {
+  userReply: string;
+  defaultFollowUpEn: string;
+  isWrapUpTurn: boolean;
+  niche: string;
+}): string {
+  const cleanReply = params.userReply.trim();
+  const shortQuote =
+    cleanReply.length > 75 ? `${cleanReply.slice(0, 72).trim()}...` : cleanReply;
+
+  const ack = shortQuote
+    ? `Got it—hearing you mention "${shortQuote}" gives me a clear angle.`
+    : "Got it—that gives me a clear angle on how you work.";
+
+  const quickComment =
+    params.niche === "freight"
+      ? "In freight and logistics, speed and reliability decide whether dispatchers stay on the line."
+      : params.niche === "moving"
+      ? "In moving and home services, trust and quick scheduling drive conversions."
+      : params.niche === "beauty"
+      ? "In beauty and CPG, consultative rapport and clear follow-through win accounts."
+      : params.niche === "saas"
+      ? "In B2B SaaS, tying outreach to operational pain and clear next steps moves pipeline."
+      : "In US B2B, clarity and peer-level composure matter more than sounding scripted.";
+
+  if (params.isWrapUpTurn) {
+    return `${ack} ${quickComment} ${params.defaultFollowUpEn}`;
   }
-  return defaultFollowUpEn || "Got it. Walk me through your next step.";
+
+  return `${ack} ${quickComment} ${params.defaultFollowUpEn}`;
 }
 
-function buildAdaptiveCoachingReport(body: SimulateRequest): TailoredCoachingReport {
-  const isEs = body.uiLang !== "en";
-  const userTurns = (body.history || []).filter((m) => m.sender === "user");
+function buildLocalEvaluation(params: {
+  uiLang: "es" | "en";
+  role: string;
+  level: string;
+  mode: string;
+  niche: string;
+  cvContext: string;
+  history: HistoryMessage[];
+}): CoachingPayload {
+  const isEs = params.uiLang !== "en";
+  const userTurns = params.history.filter((m) => m.sender === "user");
   const fullText = userTurns.map((m) => m.text).join(" ");
   const lower = fullText.toLowerCase();
+  const avgWords =
+    userTurns.length > 0
+      ? Math.round(
+          userTurns.reduce((sum, m) => sum + m.text.trim().split(/\s+/).length, 0) /
+            userTurns.length
+        )
+      : 0;
 
-  const totalWords = userTurns.reduce(
-    (acc, m) => acc + m.text.trim().split(/\s+/).filter(Boolean).length,
-    0
-  );
-  const avgWords = userTurns.length > 0 ? Math.round(totalWords / userTurns.length) : 0;
-
-  const hasNumbers = /\d+%|\d+\s*(min|minute|day|week|month|call|account|quota|kpi)/i.test(
-    fullText
-  );
-  const hasActionClose =
-    /(calendar|thursday|tuesday|friday|15-minute|next week|follow up|book|schedule|invite|review|plan)/i.test(
+  const hasMetrics = /\d+%|\$\d+|\b\d+\b/.test(fullText);
+  const hasNextStep =
+    /\b(book|calendar|follow up|next step|15-minute|schedule|action plan|review|check-in)\b/.test(
       lower
     );
-  const hasBpoPassiveTone =
-    /(sorry for the inconvenience|thank you for calling|how can i help you today|just checking in|i just want to|kind of|maybe)/i.test(
+  const hasDiscovery =
+    /\b(pain|bottleneck|workflow|roi|adoption|churn|pipeline|outbound|discovery|qualif)\b/.test(
       lower
     );
-  const hasConsultativeFraming =
-    /(roi|bottleneck|workflow|pipeline|adoption|discovery|impact|metric|outcome|stakeholder|pain)/i.test(
-      lower
-    );
+  const hasCv = params.cvContext.trim().length > 15;
 
   const strengths: string[] = [];
   const weaknesses: string[] = [];
   const extraRecommendations: string[] = [];
 
-  if (userTurns.length >= 2) {
+  if (avgWords >= 10 && avgWords <= 50) {
     strengths.push(
       isEs
-        ? "Sostuviste " + userTurns.length + " turnos en ingles US manteniendo el hilo ante objeciones."
-        : "Held " + userTurns.length + " turns in US English with steady momentum."
-    );
-  }
-
-  if (hasConsultativeFraming) {
-    strengths.push(
-      isEs
-        ? "Conectaste tus respuestas con impacto de negocio, procesos o adopcion en lugar de quedarte solo en tareas."
-        : "Anchored responses in business impact, workflow, or adoption rather than purely task-level answers."
+        ? `Buen ritmo conversacional (promedio de ${avgWords} palabras por turno): suficiente sustancia sin perder agilidad.`
+        : `Solid conversational pacing (~${avgWords} words per turn): enough detail without dragging.`
     );
   } else {
     weaknesses.push(
       isEs
-        ? "Falto anclar el impacto comercial (ROI, tiempo ahorrado, pipeline o retencion) en tus respuestas."
-        : "Replies stayed too general without tying points to ROI, time saved, pipeline, or retention."
+        ? `Tu promedio fue de ${avgWords} palabras por respuesta; busca respuestas concisas de 15 a 35 palabras con estructura clara.`
+        : `Your average reply was ${avgWords} words; aim for crisp 15-35 word answers with a clear structure.`
     );
   }
 
-  if (hasActionClose) {
+  if (hasDiscovery) {
     strengths.push(
       isEs
-        ? "Propusiste un siguiente paso concreto (agenda, plan o revision), clave en B2B."
-        : "Included a concrete next step (calendar hold, review, or plan), key in B2B."
+        ? "Incluiste lenguaje orientado a negocio/descubrimiento (dolor, flujo, valor o pipeline) en vez de sonar puramente reactivo."
+        : "You used business/discovery language (pain, workflow, value, or pipeline) rather than sounding purely reactive."
     );
   } else {
     weaknesses.push(
       isEs
-        ? "Falto cerrar con un siguiente paso concreto (fecha corta, revision o acuerdo de accion)."
-        : "Missing a concrete closing ask or next step (short slot, recap, or action item)."
+        ? "Faltó conectar más directo tus respuestas con el dolor operativo del prospecto o el resultado de negocio."
+        : "Your answers need stronger ties to prospect operational pain or measurable business outcomes."
     );
   }
 
-  if (hasBpoPassiveTone) {
-    weaknesses.push(
+  if (hasNextStep) {
+    strengths.push(
       isEs
-        ? "Aparecieron expresiones de soporte reactivo o muletillas ('just', 'maybe', 'sorry'). Proyecta tono de par de negocio."
-        : "Support fillers or hedging words ('just', 'maybe', 'sorry') appeared. Aim for a peer-to-peer B2B tone."
-    );
-  }
-
-  if (!hasNumbers) {
-    weaknesses.push(
-      isEs
-        ? "No incluiste cifras ni tiempos concretos. Sumar datos o plazos eleva mucho tu credibilidad en entrevistas high-ticket."
-        : "No numbers or timeframes appeared. Adding concrete metrics or timelines sharpens high-ticket credibility."
+        ? "Mostraste orientación a próximos pasos concretos o seguimiento."
+        : "You showed clear ownership of next steps or follow-up."
     );
   } else {
-    strengths.push(
-      isEs
-        ? "Incluiste cifras o tiempos concretos que refuerzan tu argumento."
-        : "Included concrete metrics or timeframes to back up your points."
-    );
-  }
-
-  if (avgWords > 0 && avgWords < 12) {
     weaknesses.push(
       isEs
-        ? "Promedio de " + avgWords + " palabras por turno: respuestas cortas pueden sonar poco desarrolladas."
-        : "Averaged " + avgWords + " words per turn: brief replies can feel under-developed."
-    );
-  } else if (avgWords > 48) {
-    weaknesses.push(
-      isEs
-        ? "Promedio de " + avgWords + " palabras por turno: resume en 2 o 3 frases claras y cierra con una pregunta."
-        : "Averaged " + avgWords + " words per turn: tighten to 2-3 crisp sentences and ask a clear question."
+        ? "Cerraste poco el siguiente paso concreto (reunión breve, calendario o plan acordado)."
+        : "You left the concrete next step (short call, calendar hold, or action plan) underdefined."
     );
   }
 
-  if (strengths.length === 0) {
-    strengths.push(
-      isEs
-        ? "Completaste la sesion manteniendo la idea principal en ingles."
-        : "Completed the round while keeping your core point clear in English."
-    );
-  }
-
-  if (weaknesses.length === 0) {
-    weaknesses.push(
-      isEs
-        ? "Puedes afinar aun mas cerrando cada turno con una pregunta de diagnostico."
-        : "You can sharpen further by ending turns with a focused diagnostic question."
-    );
-  }
-
-  if (body.level === "bpo_to_b2b") {
+  if (hasCv) {
+    if (hasMetrics) {
+      strengths.push(
+        isEs
+          ? "Lograste respaldar tu discurso con datos o cifras concretas alineadas a tu trayectoria."
+          : "You backed up your answers with concrete numbers aligned to your background."
+      );
+    } else {
+      weaknesses.push(
+        isEs
+          ? "Tienes contexto en tu CV, pero en la conversación faltaron números o resultados medibles que anclen tu experiencia."
+          : "You provided CV context, but your spoken answers lacked concrete metrics to anchor your claims."
+      );
+    }
+  } else {
     extraRecommendations.push(
       isEs
-        ? "Transicion BPO a B2B: traduce llamadas o tickets a ritmo bajo presion, descubrimiento de dolor y retencion/ingresos."
-        : "BPO-to-B2B shift: translate call or ticket resilience into pain discovery, workflow value, and retention or pipeline impact."
+        ? "Pega o sube un extracto de tu CV antes de la próxima sesión para contrastar tus logros reales con tus respuestas."
+        : "Paste or upload a CV snippet before your next session so coaching can cross-check your real experience."
     );
   }
 
   extraRecommendations.push(
     isEs
-      ? "Usa 3 pasos: (1) valida en 4 palabras, (2) da el dato o impacto en 1 frase, (3) propón el siguiente paso."
-      : "Use 3 beats: (1) validate in 4 words, (2) state business impact in 1 sentence, (3) lock a next step."
+      ? `Adapta tu apertura y objeciones al nicho ${params.niche.toUpperCase()} mencionando qué fricción resuelve tu rol en los primeros 20 segundos.`
+      : `Tailor your hook and pushback handling to the ${params.niche.toUpperCase()} niche by naming the friction you solve within the first 20 seconds.`
   );
 
   const overallDiagnosis = isEs
-    ? "Diagnostico ejecutivo (" +
-      body.role.toUpperCase() +
-      " · " +
-      body.level +
-      "): Completaste " +
-      userTurns.length +
-      " turnos (~" +
-      avgWords +
-      " palabras/turno). Para destacar en entrevistas o llamadas B2B en EE. UU., conecta cada punto con impacto comercial, datos concretos y un cierre claro."
-    : "Executive diagnosis (" +
-      body.role.toUpperCase() +
-      " · " +
-      body.level +
-      "): Completed " +
-      userTurns.length +
-      " turns (~" +
-      avgWords +
-      " words/turn). Anchor points in business impact, concrete metrics, and a clear next step.";
-
-  const upgradedExampleEn =
-    body.role === "bdr"
-      ? "My BPO background built high-volume stamina and fast objection handling, which I now pair with pain discovery and clear next steps - if cutting manual handoffs matters this quarter, let's lock a 15-minute intro Thursday."
-      : "I combine fast issue resolution from my support background with proactive adoption goals tied to ROI - let's align on two targets today and review progress next Friday.";
+    ? `Evaluación de ${params.role.toUpperCase()} (${params.level} · ${params.mode} · nicho ${params.niche}): ${
+        hasDiscovery && hasNextStep
+          ? "Base sólida y enfoque práctico; el siguiente salto es afinar precisión ejecutiva y pruebas de impacto."
+          : "Buen punto de partida; gana fuerza conectando antes el problema del cliente y cerrando con un siguiente paso claro."
+      }`
+    : `${params.role.toUpperCase()} evaluation (${params.level} · ${params.mode} · ${params.niche} niche): ${
+        hasDiscovery && hasNextStep
+          ? "Solid practical foundation; your next edge comes from sharper business framing and concrete proof points."
+          : "Good starting baseline; sharpen impact by leading with buyer pain and locking a clear next step."
+      }`;
 
   return {
     overallDiagnosis,
-    strengths,
-    weaknesses,
-    extraRecommendations,
-    upgradedExampleEn,
+    strengths: strengths.slice(0, 3),
+    weaknesses: weaknesses.slice(0, 3),
+    extraRecommendations: extraRecommendations.slice(0, 3),
+    upgradedExampleEn:
+      "In my previous role I handled high-volume live interactions under tight metrics; for B2B outreach, I pair calm objection handling with a quick hypothesis around their workflow and ask for a focused 15-minute next step.",
     source: "adaptive_coach",
   };
 }
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   try {
-    const body = (await request.json()) as SimulateRequest;
-    const action = body.action || "chat";
-    const uiLang = body.uiLang || "es";
-    const role = body.role;
-    const level = body.level;
-    const mode = body.mode;
-    const turnIndex = body.turnIndex || 1;
-    const userReply = body.userReply || "";
-    const history = body.history || [];
-    const defaultFollowUpEn = body.defaultFollowUpEn || "";
-    const counterpartRole = body.counterpartRole || "US B2B Stakeholder";
-    const scenarioTitle = body.scenarioTitle || "";
+    const body = (await req.json()) as SimulateRequestBody;
+    const action = body.action === "evaluate" ? "evaluate" : "chat";
+    const uiLang = body.uiLang === "en" ? "en" : "es";
+    const role = body.role === "csm" ? "csm" : "bdr";
+    const level = body.level === "role_specific" ? "role_specific" : "bpo_to_b2b";
+    const mode = body.mode === "mock_call" ? "mock_call" : "interview";
+    const niche = body.niche ?? "general";
+    const cvContext = (body.cvContext ?? "").trim().slice(0, 3500);
+    const history = Array.isArray(body.history) ? body.history : [];
+    const userReply = (body.userReply ?? "").trim();
+    const defaultFollowUpEn =
+      (body.defaultFollowUpEn ?? "").trim() ||
+      "How does that approach help you move a prospect or client to a clear next step?";
+    const isWrapUpTurn = Boolean(body.isWrapUpTurn);
+    const counterpartRole =
+      body.counterpartRole ??
+      (role === "bdr" ? "Sales Manager · US B2B" : "Director of Customer Success · US B2B");
+    const scenarioTitle = body.scenarioTitle ?? `${role.toUpperCase()} ${mode}`;
 
     const apiKey = process.env.OPENAI_API_KEY;
 
-    if (action === "evaluate") {
+    if (action === "chat") {
+      const fallbackReply = buildReactiveFallbackReply({
+        userReply,
+        defaultFollowUpEn,
+        isWrapUpTurn,
+        niche,
+      });
+
       if (!apiKey) {
-        return NextResponse.json(buildAdaptiveCoachingReport(body));
+        return NextResponse.json({ replyEn: fallbackReply });
       }
 
       const transcriptText = history
-        .map(
-          (m) =>
-            (m.sender === "ai" ? counterpartRole : "Candidate") + ": " + m.text
-        )
+        .slice(-8)
+        .map((m) => `${m.sender === "user" ? "Candidate/User" : "Counterpart"}: ${m.text}`)
         .join("\n");
 
-      const outputLanguage =
-        uiLang === "es"
-          ? "Spanish (keep English phrases or quotes in English when citing the candidate or writing upgradedExampleEn)"
-          : "English";
+      const systemPrompt = [
+        `You are ${counterpartRole} in a realistic US B2B ${mode} for a ${role.toUpperCase()} (${level}) in the ${niche} niche.`,
+        "Always reply in natural, concise US English (2 to 4 short sentences max, spoken-call style, no bullet points).",
+        "MANDATORY RESPONSE STRUCTURE:",
+        "1) Briefly acknowledge what the user just said (show you actually heard their point).",
+        "2) Add one sharp, realistic business comment or micro-reaction.",
+        isWrapUpTurn
+          ? "3) Deliver a quick interview wrap-up signaling the questions are done and they can click End & evaluate for detailed feedback. Do NOT ask a new question."
+          : `3) Ask one natural follow-up question aligned with this direction: "${defaultFollowUpEn}".`,
+        cvContext ? `Candidate CV context (for subtle relevance): ${cvContext}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
 
-      const evaluatorSystemPrompt = [
-        "You are an elite, high-ticket US B2B Hiring Manager and Executive Sales/CS Coach (VP of Sales / Head of Customer Success caliber)",
-        "coaching bilingual candidates transitioning from BPO / call center / support into US B2B SaaS & Tech roles (BDR / CSM).",
-        "Role: " + role.toUpperCase(),
-        "Level: " + level,
-        "Mode: " + mode,
-        "Scenario: " + scenarioTitle,
-        "Output language: " + outputLanguage,
-        "Evaluate the candidate's actual replies for: (1) peer-to-peer business presence vs. BPO/support habits, (2) metrics/ROI/pain specificity, (3) next-step ownership, and (4) natural US English.",
-        "Return ONLY valid JSON with keys: overallDiagnosis (string), strengths (string[]), weaknesses (string[]), extraRecommendations (string[]), upgradedExampleEn (string).",
-      ].join("\n");
+      const userPrompt = [
+        `Recent transcript:\n${transcriptText || "(none)"}`,
+        `Latest user message: "${userReply}"`,
+      ].join("\n\n");
 
-      const openAiResponse = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + apiKey,
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            temperature: 0.45,
-            response_format: { type: "json_object" },
-            messages: [
-              { role: "system", content: evaluatorSystemPrompt },
-              {
-                role: "user",
-                content: "Transcript:\n\n" + transcriptText,
-              },
-            ],
-          }),
-        }
-      );
-
-      if (!openAiResponse.ok) {
-        return NextResponse.json(buildAdaptiveCoachingReport(body));
-      }
-
-      const data = (await openAiResponse.json()) as {
-        choices?: { message?: { content?: string } }[];
-      };
-      const rawContent = data.choices?.[0]?.message?.content;
-      if (!rawContent) {
-        return NextResponse.json(buildAdaptiveCoachingReport(body));
-      }
-
-      const parsed = JSON.parse(rawContent) as Omit<
-        TailoredCoachingReport,
-        "source"
-      >;
-
-      return NextResponse.json({
-        overallDiagnosis: parsed.overallDiagnosis || "",
-        strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
-        weaknesses: Array.isArray(parsed.weaknesses) ? parsed.weaknesses : [],
-        extraRecommendations: Array.isArray(parsed.extraRecommendations)
-          ? parsed.extraRecommendations
-          : [],
-        upgradedExampleEn: parsed.upgradedExampleEn || "",
-        source: "openai",
-      } satisfies TailoredCoachingReport);
-    }
-
-    if (!apiKey) {
-      const replyEn = buildAdaptiveTurnReply(
-        userReply,
-        defaultFollowUpEn,
-        mode,
-        turnIndex
-      );
-      return NextResponse.json({ replyEn, source: "adaptive_engine" });
-    }
-
-    const systemPrompt = [
-      "You are roleplaying as " + counterpartRole + " in a realistic US B2B " + mode,
-      "for a " + role.toUpperCase() + " candidate (" + level + ").",
-      "Reply in natural, concise US business English (1 to 3 sentences).",
-      "React directly to what the candidate just said and keep realistic B2B pressure.",
-    ].join(" ");
-
-    const formattedMessages = [
-      { role: "system", content: systemPrompt },
-      ...history.map((m) => ({
-        role: m.sender === "ai" ? "assistant" : "user",
-        content: m.text,
-      })),
-      { role: "user", content: userReply },
-    ];
-
-    const openAiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
+      const completionRes = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + apiKey,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
-          messages: formattedMessages,
-          temperature: 0.7,
-          max_tokens: 140,
+          temperature: 0.65,
+          max_tokens: 220,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
         }),
-      }
-    );
+      });
 
-    if (!openAiResponse.ok) {
-      const replyEn = buildAdaptiveTurnReply(
-        userReply,
-        defaultFollowUpEn,
-        mode,
-        turnIndex
-      );
-      return NextResponse.json({ replyEn, source: "fallback_engine" });
+      if (!completionRes.ok) {
+        return NextResponse.json({ replyEn: fallbackReply });
+      }
+
+      const completionData = (await completionRes.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const aiText = completionData.choices?.[0]?.message?.content?.trim();
+      return NextResponse.json({ replyEn: aiText || fallbackReply });
     }
 
-    const data = (await openAiResponse.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const replyEn =
-      data.choices?.[0]?.message?.content?.trim() || defaultFollowUpEn;
-
-    return NextResponse.json({ replyEn, source: "openai" });
-  } catch {
-    return NextResponse.json({
-      replyEn:
-        "Got it. Walk me through how you would handle the next step in a real US B2B scenario.",
-      source: "error_fallback",
+    // action === "evaluate" -> Feedback detallado al final
+    const localEval = buildLocalEvaluation({
+      uiLang,
+      role,
+      level,
+      mode,
+      niche,
+      cvContext,
+      history,
     });
+
+    if (!apiKey) {
+      return NextResponse.json(localEval);
+    }
+
+    const fullTranscript = history
+      .map((m) => `${m.sender === "user" ? "User" : "Counterpart"}: ${m.text}`)
+      .join("\n");
+
+    const evalSystemPrompt = [
+      `You are a strict, constructive US B2B hiring & sales/CS executive coach.`,
+      `Write all diagnostic text, strengths, weaknesses, and extraRecommendations in ${
+        uiLang === "en" ? "English" : "Spanish"
+      }, while keeping upgradedExampleEn in natural US English.`,
+      `Provide thorough, specific end-of-session coaching for scenario "${scenarioTitle}" (${role.toUpperCase()}, ${level}, ${mode}, niche: ${niche}).`,
+      cvContext
+        ? "Cross-check the user's spoken answers against their CV: highlight alignment, underused strengths from the CV, or gaps where claims weren't backed up in the conversation."
+        : "No CV was provided; note where adding concrete proof/metrics and niche alignment would strengthen their answers.",
+      "Return ONLY valid JSON with exact keys: overallDiagnosis (string), strengths (string[] of 2-4 specific items), weaknesses (string[] of 2-4 specific items), extraRecommendations (string[] of 2-4 actionable items), upgradedExampleEn (string).",
+    ].join("\n");
+
+    const evalUserPrompt = [
+      cvContext ? `CV CONTEXT:\n${cvContext}` : "CV CONTEXT: None provided.",
+      `CONVERSATION TRANSCRIPT:\n${fullTranscript}`,
+    ].join("\n\n");
+
+    const evalRes = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.4,
+        max_tokens: 750,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: evalSystemPrompt },
+          { role: "user", content: evalUserPrompt },
+        ],
+      }),
+    });
+
+    if (!evalRes.ok) {
+      return NextResponse.json(localEval);
+    }
+
+    const evalData = (await evalRes.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const rawContent = evalData.choices?.[0]?.message?.content?.trim();
+    if (!rawContent) {
+      return NextResponse.json(localEval);
+    }
+
+    const parsed = JSON.parse(rawContent) as Partial<CoachingPayload>;
+    return NextResponse.json({
+      overallDiagnosis: parsed.overallDiagnosis || localEval.overallDiagnosis,
+      strengths:
+        Array.isArray(parsed.strengths) && parsed.strengths.length > 0
+          ? parsed.strengths
+          : localEval.strengths,
+      weaknesses:
+        Array.isArray(parsed.weaknesses) && parsed.weaknesses.length > 0
+          ? parsed.weaknesses
+          : localEval.weaknesses,
+      extraRecommendations:
+        Array.isArray(parsed.extraRecommendations) &&
+        parsed.extraRecommendations.length > 0
+          ? parsed.extraRecommendations
+          : localEval.extraRecommendations,
+      upgradedExampleEn:
+        parsed.upgradedExampleEn || localEval.upgradedExampleEn,
+      source: "openai",
+    } satisfies CoachingPayload);
+  } catch {
+    return NextResponse.json(
+      {
+        overallDiagnosis:
+          "No se pudo completar el análisis remoto en este turno, pero tu sesión quedó registrada.",
+        strengths: ["Completaste el intercambio y practicaste respuesta en inglés US."],
+        weaknesses: ["Reintenta la evaluación al cerrar para obtener desglose completo."],
+        extraRecommendations: ["Verifica tu conexión o configuración de API si usas modelo externo."],
+        upgradedExampleEn:
+          "I focus on understanding the prospect's bottleneck first, keep my tone direct and peer-level, and lock a clear next step.",
+        source: "adaptive_coach",
+      },
+      { status: 200 }
+    );
   }
 }

@@ -51,6 +51,15 @@ type SessionRecord = {
   createdAt: string;
 };
 
+type TailoredCoachingReport = {
+  overallDiagnosis: string;
+  strengths: string[];
+  weaknesses: string[];
+  extraRecommendations: string[];
+  upgradedExampleEn: string;
+  source?: "openai" | "adaptive_coach";
+};
+
 type SpeechRecognitionAlternativeLike = {
   transcript: string;
 };
@@ -682,17 +691,17 @@ const UI_TEXT = {
     modeMockCallSub: "Llamada simulada US",
     status: "Estado",
     inCall: "En vivo",
-    listeningSignal: "Escuchando tu voz",
+    listeningSignal: "Escuchando",
     aiSpeakingSignal: "Respondiendo",
     ready: "Listo",
     startSession: "Iniciar",
     endSession: "Finalizar y evaluar",
     resetSession: "Reiniciar",
     transcriptTitle: "Transcripción · US English",
-    inputPlaceholder: "Habla con el micrófono o escribe tu respuesta en inglés...",
-    micStart: "Hablar (EN)",
-    micStop: "Detener",
-    micListeningHint: "Escuchando en inglés US... habla claro y luego envía.",
+    inputPlaceholder: "Usa el micrófono o escribe tu respuesta en inglés...",
+    micAriaStart: "Activar micrófono (EN)",
+    micAriaStop: "Detener micrófono",
+    micListeningHint: "Escuchando en inglés US... habla y luego envía.",
     micErrorHint: "No se pudo capturar audio. Revisa el permiso del micrófono.",
     sendBtn: "Enviar",
     youLabel: "Tú",
@@ -702,17 +711,17 @@ const UI_TEXT = {
     hintTechniqueLabel: "Marco",
     hintObjectiveLabel: "Objetivo",
     hintQuestionLabel: "Pregunta guía",
-    feedbackTitle: "Coaching · SBI + Feedforward",
+    feedbackTitle: "Coaching Ejecutivo · BPO -> B2B",
+    evaluatingLabel: "Analizando tus respuestas como entrevistador US B2B...",
     scoreLabel: "Puntaje",
     turnsLabel: "Turnos",
     durationLabel: "Tiempo",
     clarityLabel: "Vocabulario",
-    criteriaStructure: "Estructura",
-    criteriaNextSteps: "Siguiente paso",
-    criteriaTone: "Tono",
-    coachingAffirmationTitle: "Puntos destacados",
-    coachingFeedforwardTitle: "Próximo ajuste",
-    modelReplyTitle: "Ejemplo de referencia (US English)",
+    overallDiagnosisTitle: "Diagnóstico general",
+    strengthsTitle: "Puntos fuertes",
+    weaknessesTitle: "Puntos débiles y brechas",
+    recommendationsTitle: "Recomendaciones extra",
+    modelReplyTitle: "Respuesta calibrada High-Ticket (US English)",
     noTurnsWarning:
       "Envía al menos 1 o 2 respuestas para generar el análisis de coaching.",
     historyTitle: "Historial reciente",
@@ -740,16 +749,16 @@ const UI_TEXT = {
     modeMockCallSub: "Simulated live US call",
     status: "Status",
     inCall: "Live",
-    listeningSignal: "Listening to you",
+    listeningSignal: "Listening",
     aiSpeakingSignal: "Responding",
     ready: "Ready",
     startSession: "Start",
     endSession: "End & evaluate",
     resetSession: "Reset",
     transcriptTitle: "Transcript · US English",
-    inputPlaceholder: "Speak with the mic or type your reply in English...",
-    micStart: "Speak (EN)",
-    micStop: "Stop",
+    inputPlaceholder: "Use the mic or type your reply in English...",
+    micAriaStart: "Start microphone (EN)",
+    micAriaStop: "Stop microphone",
     micListeningHint: "Listening in US English... speak clearly, then send.",
     micErrorHint: "Could not capture audio. Check microphone permissions.",
     sendBtn: "Send",
@@ -760,17 +769,17 @@ const UI_TEXT = {
     hintTechniqueLabel: "Framework",
     hintObjectiveLabel: "Objective",
     hintQuestionLabel: "Guiding question",
-    feedbackTitle: "Coaching · SBI + Feedforward",
+    feedbackTitle: "Executive Coaching · BPO -> B2B",
+    evaluatingLabel: "Reviewing your responses as a US B2B hiring leader...",
     scoreLabel: "Score",
     turnsLabel: "Turns",
     durationLabel: "Time",
     clarityLabel: "Vocabulary",
-    criteriaStructure: "Structure",
-    criteriaNextSteps: "Next step",
-    criteriaTone: "Tone",
-    coachingAffirmationTitle: "Highlights",
-    coachingFeedforwardTitle: "Next-round feedforward",
-    modelReplyTitle: "Reference reply (US English)",
+    overallDiagnosisTitle: "Overall diagnosis",
+    strengthsTitle: "Strengths",
+    weaknessesTitle: "Weaknesses & blind spots",
+    recommendationsTitle: "Extra recommendations",
+    modelReplyTitle: "High-ticket calibrated reply (US English)",
     noTurnsWarning:
       "Send at least 1 or 2 replies to generate a coaching breakdown.",
     historyTitle: "Recent history",
@@ -794,7 +803,10 @@ export default function VoiceTrainerHome() {
   const [showHint, setShowHint] = useState<boolean>(false);
   const [history, setHistory] = useState<SessionRecord[]>([]);
 
-  // Estados para dictado por micrófono (Web Speech API)
+  const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
+  const [coachingReport, setCoachingReport] =
+    useState<TailoredCoachingReport | null>(null);
+
   const [speechSupported, setSpeechSupported] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [micError, setMicError] = useState<boolean>(false);
@@ -905,6 +917,7 @@ export default function VoiceTrainerHome() {
   const resetSessionState = () => {
     stopRecording();
     setShowSummary(false);
+    setCoachingReport(null);
     setMessages([]);
     setSeconds(0);
     setUserInput("");
@@ -1007,6 +1020,7 @@ export default function VoiceTrainerHome() {
   const handleStartSession = () => {
     stopRecording();
     setShowSummary(false);
+    setCoachingReport(null);
     setShowHint(false);
     setMicError(false);
     setSeconds(0);
@@ -1021,12 +1035,40 @@ export default function VoiceTrainerHome() {
     ]);
   };
 
-  const handleEndSession = () => {
+  const handleEndSession = async () => {
     stopRecording();
     setIsCallActive(false);
     setIsAiThinking(false);
     setShowSummary(true);
     saveSessionToHistory(score, userResponses.length, seconds);
+
+    if (userResponses.length === 0) return;
+
+    setIsEvaluating(true);
+    try {
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "evaluate",
+          uiLang,
+          role: selectedRole,
+          level: selectedLevel,
+          mode: selectedMode,
+          history: messages,
+          counterpartRole: currentSession.counterpartRole,
+          scenarioTitle: currentSession.title[uiLang],
+        }),
+      });
+      const report = (await res.json()) as TailoredCoachingReport;
+      if (report && report.overallDiagnosis) {
+        setCoachingReport(report);
+      }
+    } catch {
+      // Fallback silencioso si falla la red
+    } finally {
+      setIsEvaluating(false);
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -1058,6 +1100,7 @@ export default function VoiceTrainerHome() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          action: "chat",
           role: selectedRole,
           level: selectedLevel,
           mode: selectedMode,
@@ -1093,109 +1136,6 @@ export default function VoiceTrainerHome() {
     }
   };
 
-  const structureStatus =
-    avgWords >= 10 && avgWords <= 45
-      ? uiLang === "es"
-        ? `Equilibrada (~${avgWords} pal.)`
-        : `Balanced (~${avgWords} wds)`
-      : avgWords === 0
-      ? "—"
-      : avgWords < 10
-      ? uiLang === "es"
-        ? `Corta (~${avgWords} pal.)`
-        : `Brief (~${avgWords} wds)`
-      : uiLang === "es"
-      ? `Extensa (~${avgWords} pal.)`
-      : `Long (~${avgWords} wds)`;
-
-  const nextStepsStatus =
-    matchedActions.length > 0
-      ? uiLang === "es"
-        ? "Claro"
-        : "Clear"
-      : uiLang === "es"
-      ? "Por reforzar"
-      : "Needs close";
-
-  const toneStatus =
-    matchedEmpathy.length > 0
-      ? uiLang === "es"
-        ? "Empático"
-        : "Empathetic"
-      : uiLang === "es"
-      ? "Directo"
-      : "Direct";
-
-  const affirmations: string[] = [];
-  const feedforwards: string[] = [];
-
-  if (userResponses.length >= 2) {
-    affirmations.push(
-      uiLang === "es"
-        ? `Mantuviste ${userResponses.length} turnos con buena continuidad.`
-        : `Held ${userResponses.length} turns with steady momentum.`
-    );
-  } else if (userResponses.length === 1) {
-    affirmations.push(
-      uiLang === "es"
-        ? "Abriste el escenario y respondiste al planteamiento inicial."
-        : "Opened the scenario and answered the prompt."
-    );
-    feedforwards.push(
-      uiLang === "es"
-        ? "Prueba completar 2 o 3 turnos para entrenar objeciones y cierre."
-        : "Try 2–3 turns next time to practice follow-ups and closing."
-    );
-  }
-
-  if (matchedKeywords.length >= 2) {
-    affirmations.push(
-      uiLang === "es"
-        ? `Usaste vocabulario clave (${matchedKeywords.slice(0, 3).join(", ")}).`
-        : `Used role keywords (${matchedKeywords.slice(0, 3).join(", ")}).`
-    );
-  } else if (userResponses.length > 0) {
-    feedforwards.push(
-      uiLang === "es"
-        ? `Suma términos del escenario como ${currentSession.keywords.slice(0, 3).join(", ")}.`
-        : `Weave in scenario terms like ${currentSession.keywords.slice(0, 3).join(", ")}.`
-    );
-  }
-
-  if (matchedActions.length > 0) {
-    affirmations.push(
-      uiLang === "es"
-        ? "Propusiste un siguiente paso concreto."
-        : "Proposed a clear next step."
-    );
-  } else if (userResponses.length > 0) {
-    feedforwards.push(
-      uiLang === "es"
-        ? "Cierra con un siguiente paso concreto (fecha, revisión o plan)."
-        : "Close with a concrete next step (slot, check-in, or plan)."
-    );
-  }
-
-  if (avgWords > 0 && (avgWords < 10 || avgWords > 45)) {
-    feedforwards.push(
-      uiLang === "es"
-        ? avgWords < 10
-          ? "Apunta a 12–30 palabras para sumar contexto y resultado."
-          : "En llamadas US rinde más ir al grano (15–35 palabras)."
-        : avgWords < 10
-        ? "Aim for 12–30 words to pair context with outcome."
-        : "In US calls, tighter answers (15–35 words) hit sharper."
-    );
-  }
-
-  if (affirmations.length === 0 && userResponses.length > 0) {
-    affirmations.push(
-      uiLang === "es"
-        ? "Completaste la práctica manteniendo el inglés US."
-        : "Completed the round in US English."
-    );
-  }
-
   const handleClearHistory = () => {
     setHistory([]);
     try {
@@ -1208,7 +1148,6 @@ export default function VoiceTrainerHome() {
   return (
     <main className="min-h-screen bg-[#050505] text-zinc-100 px-6 py-12 md:px-12 selection:bg-white selection:text-black">
       <div className="max-w-3xl mx-auto space-y-12">
-        {/* Encabezado limpio + selector de idioma */}
         <header className="flex flex-wrap items-center justify-between gap-6 border-b border-zinc-900 pb-7">
           <div className="space-y-1.5">
             <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-500">
@@ -1246,7 +1185,6 @@ export default function VoiceTrainerHome() {
           </div>
         </header>
 
-        {/* Menú de Rol: BDR, CSM y Coming Soon */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">
@@ -1292,7 +1230,6 @@ export default function VoiceTrainerHome() {
               );
             })}
 
-            {/* Opción Coming Soon en el menú */}
             <div
               aria-disabled="true"
               className="text-left px-5 py-4 rounded-xl border border-dashed border-zinc-800/80 bg-zinc-950/25 select-none"
@@ -1312,7 +1249,6 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        {/* Controles minimalistas: Nivel y Formato */}
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2.5">
             <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500 block">
@@ -1413,7 +1349,6 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        {/* Cabina de sesión con ondas de audio minimalistas */}
         <section className="rounded-2xl border border-zinc-800/90 bg-zinc-950/80 p-6 md:p-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-900 pb-5">
             <div className="space-y-1">
@@ -1450,7 +1385,6 @@ export default function VoiceTrainerHome() {
             </div>
           </div>
 
-          {/* Barra de ondas de audio sutil y dinámica */}
           <div className="rounded-xl border border-zinc-900 bg-black/80 px-4 py-3 flex items-center justify-between gap-4">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 shrink-0">
               US · EN
@@ -1491,7 +1425,6 @@ export default function VoiceTrainerHome() {
             </span>
           </div>
 
-          {/* Apertura o transcripción */}
           {!isCallActive && messages.length === 0 ? (
             <div className="rounded-xl border border-zinc-900 bg-black/70 p-5 space-y-1.5">
               <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">
@@ -1579,24 +1512,45 @@ export default function VoiceTrainerHome() {
 
               {isCallActive && (
                 <div className="space-y-2">
-                  <form onSubmit={handleSendMessage} className="flex flex-wrap sm:flex-nowrap gap-2">
+                  <form onSubmit={handleSendMessage} className="flex items-center gap-2">
                     {speechSupported && (
                       <button
                         type="button"
                         onClick={toggleRecording}
                         disabled={isAiThinking}
-                        className={`px-4 py-3 rounded-xl border text-xs font-mono uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
+                        aria-label={isRecording ? t.micAriaStop : t.micAriaStart}
+                        title={isRecording ? t.micAriaStop : t.micAriaStart}
+                        className={`h-11 w-11 rounded-xl border transition flex items-center justify-center shrink-0 cursor-pointer ${
                           isRecording
-                            ? "border-white bg-white text-black font-medium"
-                            : "border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-600"
+                            ? "border-white bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.25)]"
+                            : "border-zinc-800 bg-zinc-900/90 text-zinc-300 hover:border-zinc-600 hover:text-white"
                         } disabled:opacity-35`}
                       >
-                        <span
-                          className={`h-2 w-2 rounded-full ${
-                            isRecording ? "bg-black animate-ping" : "bg-zinc-400"
-                          }`}
-                        />
-                        {isRecording ? t.micStop : t.micStart}
+                        {isRecording ? (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="w-4 h-4"
+                          >
+                            <rect x="6" y="6" width="12" height="12" rx="2" />
+                          </svg>
+                        ) : (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-4 h-4"
+                          >
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                            <line x1="12" y1="19" x2="12" y2="22" />
+                          </svg>
+                        )}
                       </button>
                     )}
 
@@ -1605,13 +1559,13 @@ export default function VoiceTrainerHome() {
                       value={userInput}
                       onChange={(e) => setUserInput(e.target.value)}
                       placeholder={t.inputPlaceholder}
-                      className="flex-1 rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-zinc-500 transition"
+                      className="flex-1 h-11 rounded-xl border border-zinc-800 bg-black px-4 text-sm text-white placeholder-zinc-600 outline-none focus:border-zinc-500 transition"
                     />
 
                     <button
                       type="submit"
                       disabled={!userInput.trim() || isAiThinking}
-                      className="px-5 py-3 rounded-xl bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition disabled:opacity-35 shrink-0 cursor-pointer"
+                      className="h-11 px-5 rounded-xl bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 transition disabled:opacity-35 shrink-0 cursor-pointer"
                     >
                       {t.sendBtn}
                     </button>
@@ -1633,10 +1587,9 @@ export default function VoiceTrainerHome() {
             </div>
           )}
 
-          {/* Coaching + Diagnóstico */}
           {showSummary && (
-            <div className="rounded-2xl border border-zinc-800 bg-black/70 p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-3">
+            <div className="rounded-2xl border border-zinc-800 bg-black/75 p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-3.5">
                 <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-white">
                   {t.feedbackTitle}
                 </h3>
@@ -1686,75 +1639,73 @@ export default function VoiceTrainerHome() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 text-xs">
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-3">
-                      <span className="text-[10px] font-mono text-zinc-500 block">
-                        {t.criteriaStructure}
-                      </span>
-                      <span className="text-zinc-200 font-light mt-0.5 block">
-                        {structureStatus}
-                      </span>
+                  {isEvaluating ? (
+                    <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-5 text-xs font-mono text-zinc-400 animate-pulse">
+                      {t.evaluatingLabel}
                     </div>
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-3">
-                      <span className="text-[10px] font-mono text-zinc-500 block">
-                        {t.criteriaNextSteps}
-                      </span>
-                      <span className="text-zinc-200 font-light mt-0.5 block">
-                        {nextStepsStatus}
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-3">
-                      <span className="text-[10px] font-mono text-zinc-500 block">
-                        {t.criteriaTone}
-                      </span>
-                      <span className="text-zinc-200 font-light mt-0.5 block">
-                        {toneStatus}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {affirmations.length > 0 && (
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
-                          {t.coachingAffirmationTitle}
+                  ) : coachingReport ? (
+                    <div className="space-y-5">
+                      <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/90 p-4 space-y-1.5">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                          {t.overallDiagnosisTitle}
                         </p>
-                        <ul className="space-y-1 text-xs text-zinc-400 font-light list-disc list-inside">
-                          {affirmations.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {feedforwards.length > 0 && (
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
-                          {t.coachingFeedforwardTitle}
+                        <p className="text-xs md:text-sm text-zinc-200 font-light leading-relaxed">
+                          {coachingReport.overallDiagnosis}
                         </p>
-                        <ul className="space-y-1 text-xs text-zinc-400 font-light list-disc list-inside">
-                          {feedforwards.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
                       </div>
-                    )}
-                  </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
+                          <p className="text-[11px] font-mono uppercase tracking-wider text-emerald-300/90">
+                            {t.strengthsTitle}
+                          </p>
+                          <ul className="space-y-2 text-xs text-zinc-300 font-light leading-relaxed list-disc list-inside">
+                            {coachingReport.strengths.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
+                          <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300/90">
+                            {t.weaknessesTitle}
+                          </p>
+                          <ul className="space-y-2 text-xs text-zinc-300 font-light leading-relaxed list-disc list-inside">
+                            {coachingReport.weaknesses.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      {coachingReport.extraRecommendations.length > 0 && (
+                        <div className="rounded-xl border border-zinc-900 bg-zinc-950/70 p-4 space-y-2">
+                          <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
+                            {t.recommendationsTitle}
+                          </p>
+                          <ul className="space-y-1.5 text-xs text-zinc-400 font-light leading-relaxed list-disc list-inside">
+                            {coachingReport.extraRecommendations.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-1.5">
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                          {t.modelReplyTitle}
+                        </p>
+                        <p className="text-xs md:text-sm text-zinc-200 font-light leading-relaxed">
+                          &ldquo;{coachingReport.upgradedExampleEn || currentSession.sampleStrongReplyEn}&rdquo;
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
                 </>
               )}
-
-              <div className="rounded-xl border border-zinc-900 bg-zinc-950 p-4 space-y-1">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
-                  {t.modelReplyTitle}
-                </p>
-                <p className="text-xs md:text-sm text-zinc-300 font-light leading-relaxed">
-                  &ldquo;{currentSession.sampleStrongReplyEn}&rdquo;
-                </p>
-              </div>
             </div>
           )}
 
-          {/* Botón de acción principal */}
           <div className="flex items-center justify-end pt-1">
             {!isCallActive ? (
               <button
@@ -1776,7 +1727,6 @@ export default function VoiceTrainerHome() {
           </div>
         </section>
 
-        {/* Historial discreto */}
         <section className="border-t border-zinc-900 pt-8 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">

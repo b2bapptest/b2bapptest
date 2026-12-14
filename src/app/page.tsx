@@ -826,11 +826,14 @@ const UI_TEXT = {
     brand: "STUDIO DE VOZ B2B",
     title: "Entrenador de Conversación",
     subtitle:
-      "Menús desplegables, nichos B2B y CV opcional antes de entrar a la cabina enfocada.",
+      "Menús desplegables, nichos BDR y CV opcional antes de entrar a la cabina enfocada.",
     roleSelectLabel: "Rol",
     levelSelectLabel: "Nivel",
     modeSelectLabel: "Formato",
     nicheSelectLabel: "Nicho BDR",
+    csmNicheSoonLabel: "Nichos CSM · Coming Soon",
+    csmNicheSoonDesc:
+      "Los nichos específicos para Customer Success están en camino (Coming Soon). Por ahora puedes entrenar CSM en base B2B general o subir tu CV.",
     comingSoonOption: "Más roles B2B (Coming Soon)",
     levelBpoToB2b: "BPO -> B2B",
     levelRoleSpecific: "Role-Specific",
@@ -886,11 +889,14 @@ const UI_TEXT = {
     brand: "B2B VOICE STUDIO",
     title: "Conversation Trainer",
     subtitle:
-      "Dropdown selectors, B2B niches, and optional CV context before entering the focused booth.",
+      "Dropdown selectors, BDR niches, and optional CV context before entering the focused booth.",
     roleSelectLabel: "Role",
     levelSelectLabel: "Level",
     modeSelectLabel: "Format",
     nicheSelectLabel: "BDR Niche",
+    csmNicheSoonLabel: "CSM Niches · Coming Soon",
+    csmNicheSoonDesc:
+      "Dedicated CSM niches are coming soon. For now you can practice CSM with general B2B context and add your CV.",
     comingSoonOption: "More B2B roles (Coming Soon)",
     levelBpoToB2b: "BPO -> B2B",
     levelRoleSpecific: "Role-Specific",
@@ -983,6 +989,8 @@ export default function VoiceTrainerHome() {
   const baseTextBeforeSpeechRef = useRef<string>("");
 
   const t = UI_TEXT[uiLang];
+  const isBdrRole = selectedRole === "bdr";
+  const effectiveNiche: NicheId = isBdrRole ? selectedNiche : "general";
   const currentRole =
     ROLE_TRACKS.find((role) => role.id === selectedRole) ?? ROLE_TRACKS[0];
   const currentSession = currentRole.levels[selectedLevel][selectedMode];
@@ -1185,7 +1193,7 @@ export default function VoiceTrainerHome() {
       id: `${Date.now()}`,
       roleCode: currentRole.code,
       levelLabel: levelBadge,
-      niche: selectedNiche,
+      niche: effectiveNiche,
       mode: selectedMode,
       score: finalScore,
       turns: turnCount,
@@ -1216,14 +1224,14 @@ export default function VoiceTrainerHome() {
     setIsCallActive(true);
 
     const opening =
-      selectedRole === "bdr" &&
+      isBdrRole &&
       selectedMode === "interview" &&
       currentSession.openingPoolEn
         ? pickRandomItem(currentSession.openingPoolEn, currentSession.openingLineEn)
         : currentSession.openingLineEn;
 
     const followUps =
-      selectedRole === "bdr" &&
+      isBdrRole &&
       selectedMode === "interview" &&
       currentSession.followUpPoolEn
         ? pickRandomPair(currentSession.followUpPoolEn, 2)
@@ -1262,7 +1270,7 @@ export default function VoiceTrainerHome() {
           role: selectedRole,
           level: selectedLevel,
           mode: selectedMode,
-          niche: selectedRole === "bdr" ? selectedNiche : "general",
+          niche: effectiveNiche,
           cvContext: cvText,
           history: messages,
           counterpartRole: currentSession.counterpartRole,
@@ -1318,7 +1326,7 @@ export default function VoiceTrainerHome() {
           role: selectedRole,
           level: selectedLevel,
           mode: selectedMode,
-          niche: selectedRole === "bdr" ? selectedNiche : "general",
+          niche: effectiveNiche,
           cvContext: cvText,
           turnIndex: userTurnCount,
           userReply: trimmed,
@@ -1370,7 +1378,7 @@ export default function VoiceTrainerHome() {
   };
 
   const previewOpening =
-    selectedRole === "bdr" && selectedMode === "interview"
+    isBdrRole && selectedMode === "interview"
       ? activeOpeningEn
       : currentSession.openingLineEn;
 
@@ -1428,7 +1436,11 @@ export default function VoiceTrainerHome() {
 
         {!isCallActive && (
           <>
-            <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <section
+              className={`grid grid-cols-1 sm:grid-cols-2 ${
+                isBdrRole ? "md:grid-cols-4" : "md:grid-cols-3"
+              } gap-3`}
+            >
               <div className="space-y-1.5">
                 <label
                   htmlFor="role-select"
@@ -1498,57 +1510,75 @@ export default function VoiceTrainerHome() {
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="niche-select"
-                  className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 block"
-                >
-                  {t.nicheSelectLabel}
-                </label>
-                <select
-                  id="niche-select"
-                  value={selectedNiche}
-                  onChange={(e) => setSelectedNiche(e.target.value as NicheId)}
-                  className="w-full h-11 rounded-2xl border border-white/[0.09] bg-[#0D0E12] px-3 text-xs text-white outline-none focus:border-[#EAE3D2]/50 transition cursor-pointer"
-                >
-                  {NICHE_OPTIONS.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.label[uiLang]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {isBdrRole && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="niche-select"
+                    className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 block"
+                  >
+                    {t.nicheSelectLabel}
+                  </label>
+                  <select
+                    id="niche-select"
+                    value={selectedNiche}
+                    onChange={(e) => setSelectedNiche(e.target.value as NicheId)}
+                    className="w-full h-11 rounded-2xl border border-white/[0.09] bg-[#0D0E12] px-3 text-xs text-white outline-none focus:border-[#EAE3D2]/50 transition cursor-pointer"
+                  >
+                    {NICHE_OPTIONS.map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.label[uiLang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </section>
 
             <section className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-4 md:p-5 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1 max-w-lg">
-                  <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D8CBB2]/80">
-                    {currentNicheMeta.label[uiLang]}
-                  </p>
-                  <p className="text-xs text-zinc-300 font-light leading-relaxed">
-                    {currentNicheMeta.reason[uiLang]}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 font-light leading-relaxed">
-                    {currentNicheMeta.tip[uiLang]}
-                  </p>
-                </div>
-
-                {cvText.trim().length > 0 && recommendedNicheId !== selectedNiche && (
-                  <div className="rounded-xl border border-[#EAE3D2]/25 bg-[#EAE3D2]/[0.04] px-3 py-2 text-right space-y-1">
-                    <span className="text-[10px] font-mono text-[#D8CBB2] block">
-                      {t.recommendedPrefix} {recommendedNicheMeta.label[uiLang]}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedNiche(recommendedNicheId)}
-                      className="text-[11px] font-mono underline text-white hover:text-[#EAE3D2] cursor-pointer"
-                    >
-                      {t.useRecommendedBtn}
-                    </button>
+              {isBdrRole ? (
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1 max-w-lg">
+                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D8CBB2]/80">
+                      {currentNicheMeta.label[uiLang]}
+                    </p>
+                    <p className="text-xs text-zinc-300 font-light leading-relaxed">
+                      {currentNicheMeta.reason[uiLang]}
+                    </p>
+                    <p className="text-[11px] text-zinc-500 font-light leading-relaxed">
+                      {currentNicheMeta.tip[uiLang]}
+                    </p>
                   </div>
-                )}
-              </div>
+
+                  {cvText.trim().length > 0 && recommendedNicheId !== selectedNiche && (
+                    <div className="rounded-xl border border-[#EAE3D2]/25 bg-[#EAE3D2]/[0.04] px-3 py-2 text-right space-y-1">
+                      <span className="text-[10px] font-mono text-[#D8CBB2] block">
+                        {t.recommendedPrefix} {recommendedNicheMeta.label[uiLang]}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedNiche(recommendedNicheId)}
+                        className="text-[11px] font-mono underline text-white hover:text-[#EAE3D2] cursor-pointer"
+                      >
+                        {t.useRecommendedBtn}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-black/35 px-3.5 py-2.5">
+                  <div className="space-y-0.5">
+                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#D8CBB2]/80">
+                      {t.csmNicheSoonLabel}
+                    </p>
+                    <p className="text-xs text-zinc-400 font-light leading-relaxed">
+                      {t.csmNicheSoonDesc}
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-[#EAE3D2]/25 bg-[#EAE3D2]/[0.05] px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#EAE3D2] shrink-0">
+                    Coming Soon
+                  </span>
+                </div>
+              )}
 
               <div className="border-t border-white/[0.06] pt-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1858,7 +1888,7 @@ export default function VoiceTrainerHome() {
                 </h3>
                 <span className="text-xs font-mono text-zinc-500">
                   {currentRole.code} · {levelBadge} · {selectedMode.toUpperCase()} ·{" "}
-                  {selectedNiche.toUpperCase()}
+                  {effectiveNiche.toUpperCase()}
                 </span>
               </div>
 
